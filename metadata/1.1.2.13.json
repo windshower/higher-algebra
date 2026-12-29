@@ -1,9 +1,16 @@
 {
   "ref": "1.1.2.13",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.verticalTriangleDistinguished",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5134#issuecomment-8149031253",
     "sha256": "88fcdd7ae76c9d3a9d5252c615764b3574323e8e10b3e8124f02f071eebaba84"
+  },
+  "proof": "HABook.verticalTriangleDistinguished",
+  "implementation": "HigherAlgebra.Pointed.exists_isDistinguishedTriangle_of_vertical",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5400#issuecomment-8191417637",
+    "sha256": "915f0d9e5a578fed316788f792fa6a15f9a468bd3095459bad6666daee0183c4"
   }
 }

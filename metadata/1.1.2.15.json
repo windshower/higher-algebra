@@ -1,9 +1,16 @@
 {
   "ref": "1.1.2.15",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.stableHomotopyCategoryTriangulated",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5134#issuecomment-8149031253",
     "sha256": "ad5c7e44e8cc92f8868a30f5688a7e9ee7c7abff69843356b06a18bc36731f88"
+  },
+  "proof": "HABook.stableHomotopyCategoryTriangulated",
+  "implementation": "HigherAlgebra.Stable.isStable_iff_categoricalEquivalences_suspension",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5400#issuecomment-8191417637",
+    "sha256": "4ddf97ae8874f809fa124b3ad909ec8f527b10c71708e85bc8ee49c6753445a5"
   }
 }
