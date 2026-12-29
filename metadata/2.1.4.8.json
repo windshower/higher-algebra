@@ -1,9 +1,16 @@
 {
   "ref": "2.1.4.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.trivialOperadFibrantReplacement",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5244#issuecomment-8159148891",
     "sha256": "cbf34fba9bb62b5dbed8ee173e9cce7fe6a8ad50a19ede14d2c21c9bdab57710"
+  },
+  "proof": "HABook.trivialOperadFibrantReplacement",
+  "implementation": "HigherAlgebra.Operad.simplicialGeometricWeakEquivalences_precomp_trivialOperad",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5424#issuecomment-8191391021",
+    "sha256": "955db4962b873f57e91b64aecb0339e6614d08f68ace325b27fe1b8f481d5c9e"
   }
 }
