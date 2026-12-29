@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.complexesStable",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5143#issuecomment-8149711617",
     "sha256": "6d9ea0ff91986ef29fc74de567acd7faccd560b232a42a0424dc80c5493864b9"
+  },
+  "proof": "HABook.complexesStable",
+  "implementation": "HigherAlgebra.quasicategory_and_isStable_of_chainComplexes",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5379#issuecomment-8177127436",
+    "sha256": "8aa86ffb6d2bf7f62c6093c5242d7ce82e44af516d3667a3c1d846a1784735b0"
   }
 }

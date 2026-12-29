@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.17",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.mappingConeCofiber",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5143#issuecomment-8149711617",
     "sha256": "d40a58355f62f6d321a48b608a39584aec3dfa2abd7d379da026efee701f5c96"
+  },
+  "proof": "HABook.mappingConeCofiber",
+  "implementation": "HigherAlgebra.IsMappingCone.exists_isPushoutSquare",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5379#issuecomment-8177127436",
+    "sha256": "5d770667706223687baa1aed10f7f83f1f677f8d41f1309bd67df06175f2a489"
   }
 }
