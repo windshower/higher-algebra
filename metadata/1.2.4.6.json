@@ -1,9 +1,16 @@
 {
   "ref": "1.2.4.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.stableIdempotentCompleteIff",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5201#issuecomment-8152237240",
     "sha256": "ba0688ca1635463b962153fad17de4c63e97d41587ff162b86b677fc83fae2f1"
+  },
+  "proof": "HABook.stableIdempotentCompleteIff",
+  "implementation": "HigherAlgebra.Stable.IsStable.isIdempotentComplete_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5397#issuecomment-8177505837",
+    "sha256": "53a468756c53cfb0e27d36aa80a2fab03eb19df5b33b352b21343c1e876f51d9"
   }
 }
