@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Pointed.isQuasicategoryLeftAdjoint_suspension_loopFunctor",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5383#issuecomment-8172844413",
-    "sha256": "92d6463118753585e6ce9ef003aea959ebc356385381b58eea375a46e77dcd29"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8174066644",
+    "sha256": "c802b097018d68bce763e0aa7aa3f4341844218348a9ba25aad0e030ac0e7cad"
   }
 }

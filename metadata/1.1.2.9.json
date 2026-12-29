@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Pointed.IsSuspensionSection.hasFiniteProducts_and_nonempty_preadditive",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5383#issuecomment-8172844413",
-    "sha256": "bc7c6da13340f69e81715fc14a5bf8076c423477389cf8aec104912802276ec6"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8174066644",
+    "sha256": "efb576f0f029a4be7cd2b9e9d0a739f9436d4feb1fba06cb26a9dc92b9f07023"
   }
 }

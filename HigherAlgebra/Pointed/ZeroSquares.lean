@@ -438,14 +438,41 @@ private theorem path_map
     (ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋1⦌)) e.edge).symm
 
 private theorem conjugate_map {H K : Type*} [Category* H] [Category* K] (G : H ⥤ K) {t a b : H}
-    {T A B T' : K} (ht : G.obj t = T) (ha : G.obj a = A) (hb : G.obj b = B) (hab : a = b)
+    {T A B : K} (ht : G.obj t = T) (ha : G.obj a = A) (hb : G.obj b = B) (hab : a = b)
     (hAB : A = B) {p : t ⟶ a} {r : b ⟶ t} {P : T ⟶ A} {R : B ⟶ T}
     (hp : G.map p = eqToHom ht ≫ P ≫ eqToHom ha.symm)
-    (hr : G.map r = eqToHom hb ≫ R ≫ eqToHom ht.symm) (i : T ≅ T') :
-    (eqToIso ht ≪≫ i).inv ≫ G.map (p ≫ eqToHom hab ≫ r) ≫ (eqToIso ht ≪≫ i).hom =
-      i.inv ≫ P ≫ eqToHom hAB ≫ R ≫ i.hom := by
+    (hr : G.map r = eqToHom hb ≫ R ≫ eqToHom ht.symm) :
+    (eqToIso ht).inv ≫ G.map (p ≫ eqToHom hab ≫ r) ≫ (eqToIso ht).hom =
+      P ≫ eqToHom hAB ≫ R := by
   subst ht ha hb hab
   simp [hp, hr]
+
+/-- Let `F` be a functor that preserves zero objects. The image of the loop class of a zero square
+under the map of mapping spaces is the loop class of the image square, for a base point whose long
+edge is the image of the long edge of `t`. -/
+theorem exists_loop_map (t : (nullTriangles X Y) _⦋0⦌) :
+    ∃ (t' : (nullTriangles (F.app (op ⦋0⦌) X) (F.app (op ⦋0⦌) Y)) _⦋0⦌)
+      (e : (SSet.mapHomotopyCategory (cylinderMappingFiberMap F X Y)).obj
+        (SSet.HomotopyCategory.mk (longEdge.app (op ⦋0⦌) t)) =
+          SSet.HomotopyCategory.mk (longEdge.app (op ⦋0⦌) t')),
+      ∀ {q} (h : IsZeroSquare X Y q), Aut.autMulEquivOfIso (eqToIso e)
+        ((SSet.mapHomotopyCategory (cylinderMappingFiberMap F X Y)).mapAut _ (loop t h)) =
+          loop t' (h.map F hF) := by
+  obtain ⟨μ, h₁, h₂⟩ := nullTriangles.exists_map (X := X) (Y := Y) F hF
+  let G := SSet.mapHomotopyCategory (cylinderMappingFiberMap F X Y)
+  have h' (s) : G.obj (SSet.HomotopyCategory.mk (longEdge.app _ s)) =
+      SSet.HomotopyCategory.mk (longEdge.app _ (μ.app _ s)) :=
+    congrArg SSet.HomotopyCategory.mk
+      (ConcreteCategory.congr_hom (NatTrans.congr_app h₂ (op ⦋0⦌)) s).symm
+  refine ⟨μ.app _ t, h' t, fun {q} h => ?_⟩
+  obtain ⟨a, b, hab⟩ := h.exists_isHalves
+  refine Aut.ext (Iso.ext ?_)
+  have hab' := isHalves_map F hab h₁ h₂
+  rw [loop_asIso_hom _ _ hab']
+  change (eqToIso (h' t)).inv ≫ G.map (loop t h).asIso.hom ≫ (eqToIso (h' t)).hom = _
+  rw [loop_asIso_hom t h hab]
+  exact conjugate_map G (h' t) (h' a) (h' b) (congrArg _ hab.longEdge)
+    (congrArg _ hab'.longEdge) (path_map F h₂ h' t a) (path_map F h₂ h' b t)
 
 /-- A functor that preserves zero objects induces a homomorphism between the groups of loop classes.
 It is bijective if the functor is an equivalence on the mapping space. -/
@@ -455,30 +482,17 @@ theorem exists_monoidHom_loop (t : (nullTriangles X Y) _⦋0⦌)
         Aut (SSet.HomotopyCategory.mk (longEdge.app (op ⦋0⦌) t')),
       (∀ {q} (h : IsZeroSquare X Y q), κ (loop t h) = loop t' (h.map F hF)) ∧
         (HasSimplicialHomotopyInverse (cylinderMappingFiberMap F X Y) → Function.Bijective κ) := by
-  obtain ⟨μ, h₁, h₂⟩ := nullTriangles.exists_map (X := X) (Y := Y) F hF
   let G := SSet.mapHomotopyCategory (cylinderMappingFiberMap F X Y)
-  have h' (s) : G.obj (SSet.HomotopyCategory.mk (longEdge.app _ s)) =
-      SSet.HomotopyCategory.mk (longEdge.app _ (μ.app _ s)) :=
-    congrArg SSet.HomotopyCategory.mk
-      (ConcreteCategory.congr_hom (NatTrans.congr_app h₂ (op ⦋0⦌)) s).symm
-  let e : G.obj (SSet.HomotopyCategory.mk (longEdge.app (op ⦋0⦌) t)) ≅
-      SSet.HomotopyCategory.mk (longEdge.app (op ⦋0⦌) t') :=
-    eqToIso (h' t) ≪≫ pathIso (μ.app _ t) t'
-  refine ⟨(Aut.autMulEquivOfIso e).toMonoidHom.comp (G.mapAut _), fun {q} h => ?_, fun hi => ?_⟩
-  · obtain ⟨a, b, hab⟩ := h.exists_isHalves
-    refine Aut.ext (Iso.ext ?_)
-    have hab' := isHalves_map F hab h₁ h₂
-    rw [loop_asIso_hom t' _ hab']
-    change e.inv ≫ G.map (loop t h).asIso.hom ≫ e.hom = _
-    rw [loop_asIso_hom t h hab]
-    refine (conjugate_map G (h' t) (h' a) (h' b) _ (congrArg _ (hab'.longEdge))
-      (path_map F h₂ h' t a) (path_map F h₂ h' b t) (pathIso _ t')).trans ?_
-    simp
+  obtain ⟨t₀, e, he⟩ := exists_loop_map F hF t
+  let κ := (Aut.autMulEquivOfIso (eqToIso e)).trans (Aut.autMulEquivOfIso (pathIso t₀ t'))
+  refine ⟨κ.toMonoidHom.comp (G.mapAut _), fun {q} h => ?_, fun hi => ?_⟩
+  · rw [← autMulEquivOfIso_pathIso_loop t₀ t', ← he h]
+    rfl
   · have := cylinderMappingFiber_kanComplex X Y
     have := cylinderMappingFiber_kanComplex (F.app (op ⦋0⦌) X) (F.app (op ⦋0⦌) Y)
     have : G.IsEquivalence := SSet.isEquivalence_hoFunctor_map_of_categoricalEquivalences
       ((SSet.categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).2 hi)
-    exact (Aut.autMulEquivOfIso e).bijective.comp
+    exact κ.bijective.comp
       ((Functor.FullyFaithful.ofFullyFaithful G).autMulEquivOfFullyFaithful _).bijective
 
 end Map

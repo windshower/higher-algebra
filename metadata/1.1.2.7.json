@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Stable.IsStable.areHomotopic_shiftFunctor_add",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5383#issuecomment-8172844413",
-    "sha256": "8872ff535bf93f54d83fda093113315d67a20326a5f7e584a3b69a29b4367318"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8174066644",
+    "sha256": "585b445d9feb3b36f5f69217a7dc7de99e024d66fc431c79cba393a6e079c753"
   }
 }
