@@ -1,9 +1,16 @@
 {
   "ref": "1.2.4.15",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.colimitTransformationCofiber",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5194#issuecomment-8152448751",
     "sha256": "15d473952db606327f84c706527fe2d108c9ba5d26f5c4f83fa9f43658d5ca56"
+  },
+  "proof": "HABook.colimitTransformationCofiber",
+  "implementation": "HigherAlgebra.Stable.isColimitConeAt_iff_of_squareTopEdge_eq",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5384#issuecomment-8191406937",
+    "sha256": "c59b65fc9cdbd40c0031f799d24399c475ace8fb796a6f0eb37d182d9e4ae8ce"
   }
 }

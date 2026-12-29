@@ -1,9 +1,16 @@
 {
   "ref": "1.2.4.13",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.colimitCubeIffLimitCube",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5194#issuecomment-8152448751",
     "sha256": "b6048979164cf9f5ce46a9e6a579b81fd81853669c1e32d263a1549fc8229e93"
+  },
+  "proof": "HABook.colimitCubeIffLimitCube",
+  "implementation": "HigherAlgebra.Stable.isColimitDiagram_cube_iff_isLimitDiagram",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5384#issuecomment-8191406937",
+    "sha256": "92c0e1d19111812686d35af7fa97fce6e2edf2174f1a01538803f15b64d4c9e3"
   }
 }
