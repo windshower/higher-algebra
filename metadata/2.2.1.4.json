@@ -1,9 +1,16 @@
 {
   "ref": "2.2.1.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.connectiveTensorProducts",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5200#issuecomment-8153536528",
     "sha256": "ea43030e03beedeb328ef5ed1819a20394094fd9c8c2f53dd3f15698afb03b90"
+  },
+  "proof": "HABook.connectiveTensorProducts",
+  "implementation": "HigherAlgebra.Operad.IsTensorFunctor.shift_add",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5395#issuecomment-8177235892",
+    "sha256": "498a45154b31ed0e0c193aae157ae8da383c031acb063aee620b1dec2be2e701"
   }
 }
