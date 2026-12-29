@@ -268,9 +268,22 @@ protected theorem id (h₀ : (evalAtVertex (squareShapeVertex 0 0) C).app _ q = 
     congrArg SSet.Edge.edge (SSet.Edge.map_id _ _), SSet.HomotopyCategory.homMk_id _,
     SSet.HomotopyCategory.homMk_id _⟩
 
-variable [C.Quasicategory]
-  {φ : SSet.HomotopyCategory.mk X ⟶ SSet.HomotopyCategory.mk X'}
+variable {φ : SSet.HomotopyCategory.mk X ⟶ SSet.HomotopyCategory.mk X'}
   {ψ : SSet.HomotopyCategory.mk S ⟶ SSet.HomotopyCategory.mk S'}
+
+/-- The image of a map of squares under a functor. -/
+protected theorem map {D : SSet.{u}} (F : C ⟶ D) (h : HasSquareMap q q' φ ψ) :
+    HasSquareMap (((ihom _).map F).app _ q) (((ihom _).map F).app _ q')
+      ((SSet.mapHomotopyCategory F).map φ) ((SSet.mapHomotopyCategory F).map ψ) := by
+  obtain ⟨e, a, b, ha, hb, rfl, rfl⟩ := h
+  have w (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) :
+      ((e.map ((ihom _).map F)).map (evalAtVertex v D)).edge =
+        F.app _ (e.map (evalAtVertex v C)).edge :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (ihom_map_comp_evalAtVertex v F) _) e.edge
+  exact ⟨e.map _, a.map F, b.map F, (w _).trans (congrArg _ ha), (w _).trans (congrArg _ hb),
+    rfl, rfl⟩
+
+variable [C.Quasicategory]
 
 /-- The composition of two maps of squares. -/
 protected theorem comp {φ' : SSet.HomotopyCategory.mk X' ⟶ SSet.HomotopyCategory.mk X''}

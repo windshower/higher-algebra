@@ -1,9 +1,16 @@
 {
   "ref": "1.1.2.17",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.extGroups",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5135#issuecomment-8149362467",
     "sha256": "7446afc5dac4f652f6feeabe3aac95e5c6ccfb3691a77a2de241123af64f166f"
+  },
+  "proof": "HABook.extGroups",
+  "implementation": "HigherAlgebra.Stable.exists_mulEquiv_shiftFunctor",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8174066644",
+    "sha256": "e305db10008ae230896724f4e11d9a894023e4a350cd7b169a2815e18fde643a"
   }
 }
