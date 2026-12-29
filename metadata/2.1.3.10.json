@@ -1,9 +1,16 @@
 {
   "ref": "2.1.3.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.unitalAlgebrasUnder",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5161#issuecomment-8151344130",
     "sha256": "5363fbdb6e553f729ab6a3d576106c53a72d275a13c85e64700521fa03141e02"
+  },
+  "proof": "HABook.unitalAlgebrasUnder",
+  "implementation": "HigherAlgebra.Operad.exists_categoricalEquivalences_algebraSubcomplex_undercategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5408#issuecomment-8177420654",
+    "sha256": "5a4cf684296c2448dd49a6e893f9bf4c93c6ea7838383bd7d2e4a00ed4e2c084"
   }
 }
