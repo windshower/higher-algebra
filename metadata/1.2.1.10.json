@@ -1,9 +1,16 @@
 {
   "ref": "1.2.1.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.truncationsCommute",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5152#issuecomment-8151549503",
     "sha256": "05e2e3bbb4896ea0dfc93ae44080b109378483474aa3b3f04141755dd1578b5a"
+  },
+  "proof": "HABook.truncationsCommute",
+  "implementation": "HigherAlgebra.Stable.IsTruncationPair.exists_exchangeIso",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5409#issuecomment-8191403669",
+    "sha256": "dce20d931881ffccfaed75dad3a84f400c5a7e148f7c2288df5b47f68f6ed9ea"
   }
 }
