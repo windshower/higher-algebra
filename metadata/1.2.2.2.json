@@ -7,10 +7,10 @@
     "sha256": "db777eac156d935168e9ed76fa368ca7bfd41d742fead10c42da8ff84947069b"
   },
   "proof": "HABook.gapComplexes",
-  "implementation": "HigherAlgebra.Gap.isComplex_iff_strict",
+  "implementation": "HigherAlgebra.GappedObjects.isGapped_iff_of_lt",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5388#issuecomment-8172913366",
-    "sha256": "ee14d072fd70029086022e2bd0156ab3a7e569f737888b233ac992752bb3bfbe"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5705#issuecomment-8191303261",
+    "sha256": "955c76fbc94cdd4402ee1a4dd6bde5092b0c575215e7d196f117c5de5d7f1e0d"
   }
 }
