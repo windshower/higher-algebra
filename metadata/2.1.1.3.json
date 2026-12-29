@@ -1,9 +1,12 @@
 {
   "ref": "2.1.1.3",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.simplicialColoredOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5131#issuecomment-8149081497",
     "sha256": "6c67b78e6fde18eb4917f4f6684a2e6a1def6d25012e8ca15b2bbab30afbb59d"
-  }
+  },
+  "proof": "HABook.simplicialColoredOperad",
+  "implementation": "HigherAlgebra.ProductSimplices.pack_naturality",
+  "mode": "derived"
 }
