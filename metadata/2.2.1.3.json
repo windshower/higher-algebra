@@ -1,9 +1,16 @@
 {
   "ref": "2.2.1.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.connectiveSubcategoryOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5200#issuecomment-8153536528",
     "sha256": "92c174c1bd58ed476783b7659257aa3f1514423622b7c02f240c0e8c71d054d4"
+  },
+  "proof": "HABook.connectiveSubcategoryOperad",
+  "implementation": "HigherAlgebra.Operad.IsFiberwiseStable.isStableUnderOperations",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5395#issuecomment-8177235892",
+    "sha256": "7f3130f452b5b958b000ad0d25052916f44e064667aaea5ea9fea5e6e028e00d"
   }
 }
