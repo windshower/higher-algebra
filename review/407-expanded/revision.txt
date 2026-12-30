@@ -1,0 +1,3 @@
+bff8143fc1395703c304a50b5295582ad92b0cca
+728cc8560961e4947ff802d74a6d2c89f547be97
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)

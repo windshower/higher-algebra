@@ -1,0 +1,773 @@
+def HASpec.presentableSpectrumObjects.{u} : Prop :=
+let Sphere := { z // HigherAlgebra.Spectra.IsZeroSphere z };
+have Fiber := fun {X} σ =>
+  LeanFormalizations.Quasicategories.IsZero X
+      ((CategoryTheory.ConcreteCategory.hom (σ.app (Opposite.op { len := 0 })))
+        (HigherToposTheory.squareShapeVertex 0 1)) ∧
+    HigherToposTheory.IsPullbackSquare σ;
+have Exact := fun {X Y} G =>
+  (∀ (x : X.obj (Opposite.op { len := 0 })),
+      LeanFormalizations.Quasicategories.IsZero X x →
+        LeanFormalizations.Quasicategories.IsZero Y
+          ((CategoryTheory.ConcreteCategory.hom (G.app (Opposite.op { len := 0 }))) x)) ∧
+    ∀
+      (σ :
+        CategoryTheory.MonoidalCategoryStruct.tensorObj (SSet.stdSimplex.obj { len := 1 })
+            (SSet.stdSimplex.obj { len := 1 }) ⟶
+          X),
+      Fiber σ → Fiber (CategoryTheory.CategoryStruct.comp σ G);
+Nonempty Sphere ∧
+  ∀ (C : SSet) [C.Quasicategory],
+    HigherToposTheory.IsPresentableQuasicategory C →
+      let E := (HigherAlgebra.Spectra.spectrumObjects C).toSSet;
+      E.Quasicategory ∧
+        HigherToposTheory.IsPresentableQuasicategory E ∧
+          ∀ (z : Sphere),
+            (∃ L, HigherToposTheory.IsQuasicategoryLeftAdjoint L (HigherAlgebra.Spectra.omegaInfinity C z)) ∧
+              ∀ (D : SSet) [D.Quasicategory],
+                HigherToposTheory.IsPresentableQuasicategory D →
+                  LeanFormalizations.Quasicategories.IsStableQuasicategory D →
+                    ∀ (G : D ⟶ E),
+                      Exact G →
+                        ((∃ F, HigherToposTheory.IsQuasicategoryLeftAdjoint F G) ↔
+                          ∃ H,
+                            HigherToposTheory.IsQuasicategoryLeftAdjoint H
+                              (CategoryTheory.CategoryStruct.comp G (HigherAlgebra.Spectra.omegaInfinity C z)))
+def HASpec.presentableSpectrumObjects.{u} : Prop :=
+let Sphere : Type (max 0 (u + 1)) :=
+  @Subtype.{u + 2}
+    (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+      CategoryTheory.types.{u + 1}
+      (@SSet.Subcomplex.toSSet.{u + 1}
+        (@CategoryTheory.Functor.obj.{u + 1, u + 1, u + 2, u + 2} SSet.{u + 1}
+          (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1})
+          SSet.{u + 1}
+          (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1})
+          (@CategoryTheory.ihom.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})
+            (@CategoryTheory.Monoidal.functorCategoryMonoidal.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1}
+              (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+            (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              SSet.stdSimplex.{u + 1}
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            (@CategoryTheory.FunctorToTypes.closed.{u + 1, 0, 0} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+          (@SSet.Subcomplex.toSSet.{u + 1} HigherToposTheory.spaces.{u} HigherAlgebra.FiniteSpaces.finiteSpaces.{u}))
+        HigherAlgebra.FiniteSpaces.pointedFiniteSpaces.{u})
+      (@Opposite.op.{1} SimplexCategory
+        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+    fun
+      (z :
+        @CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+          CategoryTheory.types.{u + 1}
+          (@SSet.Subcomplex.toSSet.{u + 1}
+            (@CategoryTheory.Functor.obj.{u + 1, u + 1, u + 2, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              (@CategoryTheory.ihom.{u + 1, u + 2} SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                (@CategoryTheory.Monoidal.functorCategoryMonoidal.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1}
+                  (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                    CategoryTheory.types.{u + 1}
+                    (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                      (Type (u + 1)) CategoryTheory.types.{u + 1}
+                      CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+                (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                  SSet.{u + 1}
+                  (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                    (Type (u + 1)) CategoryTheory.types.{u + 1})
+                  SSet.stdSimplex.{u + 1}
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                (@CategoryTheory.FunctorToTypes.closed.{u + 1, 0, 0} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                    SSet.{u + 1}
+                    (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                      (Type (u + 1)) CategoryTheory.types.{u + 1})
+                    SSet.stdSimplex.{u + 1}
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+              (@SSet.Subcomplex.toSSet.{u + 1} HigherToposTheory.spaces.{u}
+                HigherAlgebra.FiniteSpaces.finiteSpaces.{u}))
+            HigherAlgebra.FiniteSpaces.pointedFiniteSpaces.{u})
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) =>
+    HigherAlgebra.Spectra.IsZeroSphere.{u} z;
+have Fiber :
+  {X : SSet.{u + 1}} →
+    (σ :
+        @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})))
+          (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})
+            (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1}
+              (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+            (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              SSet.stdSimplex.{u + 1}
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              SSet.stdSimplex.{u + 1}
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          X) →
+      Prop :=
+  fun {X : SSet.{u + 1}}
+    (σ :
+      @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+          (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})))
+        (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+          (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1})
+          (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1}
+            (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+              CategoryTheory.types.{u + 1}
+              (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})
+            SSet.stdSimplex.{u + 1} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})
+            SSet.stdSimplex.{u + 1} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+        X) =>
+  And
+    (LeanFormalizations.Quasicategories.IsZero.{u + 1} X
+      (@DFunLike.coe.{u + 2, u + 2, u + 2}
+        (TypeCat.Fun.{u + 1, u + 1}
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1}
+            (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2}
+                (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                    (Type (u + 1)) CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        ((fun (X : Type (u + 1)) => X)
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1}
+            (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2}
+                (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                    (Type (u + 1)) CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        (fun
+            (x :
+              @CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+                  (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                    (Type (u + 1)) CategoryTheory.types.{u + 1})
+                  (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2}
+                    (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                    (Type (u + 1)) CategoryTheory.types.{u + 1}
+                    (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                      CategoryTheory.types.{u + 1}
+                      (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                        (Type (u + 1)) CategoryTheory.types.{u + 1}
+                        CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+                  (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                    SSet.{u + 1}
+                    (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                      (Type (u + 1)) CategoryTheory.types.{u + 1})
+                    SSet.stdSimplex.{u + 1}
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                  (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                    SSet.{u + 1}
+                    (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                      (Type (u + 1)) CategoryTheory.types.{u + 1})
+                    SSet.stdSimplex.{u + 1}
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) =>
+          (fun (X : Type (u + 1)) => X)
+            (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1} X
+              (@Opposite.op.{1} SimplexCategory
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        (@TypeCat.instFunLikeFun.{u + 1, u + 1}
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1}
+            (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2}
+                (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                    (Type (u + 1)) CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        (@CategoryTheory.ConcreteCategory.hom.{u + 1, u + 1, u + 2, u + 1} (Type (u + 1)) CategoryTheory.types.{u + 1}
+          TypeCat.Fun.{u + 1, u + 1} (fun (X : Type (u + 1)) => X) (@TypeCat.instFunLikeFun.{u + 1, u + 1})
+          instConcreteCategoryTypeFun.{u + 1}
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1}
+            (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2}
+                (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                    (Type (u + 1)) CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          (@CategoryTheory.NatTrans.app.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+            CategoryTheory.types.{u + 1}
+            (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2}
+                (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                    (Type (u + 1)) CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            X σ
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        (HigherToposTheory.squareShapeVertex.{u + 1}
+          (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)
+            (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              HASpec.presentableSpectrumObjects._proof_1 (nat_lit 0)))
+          (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 1)
+            (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              HASpec.presentableSpectrumObjects._proof_1 (nat_lit 1))))))
+    (@HigherToposTheory.IsPullbackSquare.{u + 1} X σ);
+have Exact :
+  {X Y : SSet.{u + 1}} →
+    (G :
+        @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})))
+          X Y) →
+      Prop :=
+  fun {X Y : SSet.{u + 1}}
+    (G :
+      @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+          (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})))
+        X Y) =>
+  And
+    (∀
+      (x :
+        @CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+          CategoryTheory.types.{u + 1} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))),
+      LeanFormalizations.Quasicategories.IsZero.{u + 1} X x →
+        LeanFormalizations.Quasicategories.IsZero.{u + 1} Y
+          (@DFunLike.coe.{u + 2, u + 2, u + 2}
+            (TypeCat.Fun.{u + 1, u + 1}
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1} Y
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+            ((fun (X : Type (u + 1)) => X)
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+            (fun
+                (x :
+                  @CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                    (Type (u + 1)) CategoryTheory.types.{u + 1} X
+                    (@Opposite.op.{1} SimplexCategory
+                      (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) =>
+              (fun (X : Type (u + 1)) => X)
+                (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1} Y
+                  (@Opposite.op.{1} SimplexCategory
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+            (@TypeCat.instFunLikeFun.{u + 1, u + 1}
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1} Y
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+            (@CategoryTheory.ConcreteCategory.hom.{u + 1, u + 1, u + 2, u + 1} (Type (u + 1))
+              CategoryTheory.types.{u + 1} TypeCat.Fun.{u + 1, u + 1} (fun (X : Type (u + 1)) => X)
+              (@TypeCat.instFunLikeFun.{u + 1, u + 1}) instConcreteCategoryTypeFun.{u + 1}
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1} Y
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+              (@CategoryTheory.NatTrans.app.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1} X Y G
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+            x))
+    (∀
+      (σ :
+        @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})))
+          (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})
+            (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1}
+              (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+            (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              SSet.stdSimplex.{u + 1}
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              SSet.stdSimplex.{u + 1}
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          X),
+      @Fiber X σ →
+        @Fiber Y
+          (@CategoryTheory.CategoryStruct.comp.{u + 1, u + 2} SSet.{u + 1}
+            (@CategoryTheory.Category.toCategoryStruct.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}))
+            (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u + 1, 0, u + 2}
+                (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                    (Type (u + 1)) CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                SSet.{u + 1}
+                (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                  (Type (u + 1)) CategoryTheory.types.{u + 1})
+                SSet.stdSimplex.{u + 1}
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            X Y σ G));
+And (Nonempty.{u + 2} Sphere)
+  (∀ (C : SSet.{u + 1}) [SSet.Quasicategory.{u + 1} C],
+    HigherToposTheory.IsPresentableQuasicategory.{u, u + 1} C →
+      let E : SSet.{u + 1} :=
+        @SSet.Subcomplex.toSSet.{u + 1}
+          (@CategoryTheory.Functor.obj.{u + 1, u + 1, u + 2, u + 2} SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})
+            SSet.{u + 1}
+            (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+              CategoryTheory.types.{u + 1})
+            (@CategoryTheory.ihom.{u + 1, u + 2} SSet.{u + 1}
+              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1})
+              (@CategoryTheory.Monoidal.functorCategoryMonoidal.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type (u + 1))
+                CategoryTheory.types.{u + 1}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                  CategoryTheory.types.{u + 1}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                    (Type (u + 1)) CategoryTheory.types.{u + 1} CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+              (@SSet.Subcomplex.toSSet.{u + 1}
+                (@CategoryTheory.Functor.obj.{u + 1, u + 1, u + 2, u + 2} SSet.{u + 1}
+                  (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                    (Type (u + 1)) CategoryTheory.types.{u + 1})
+                  SSet.{u + 1}
+                  (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                    (Type (u + 1)) CategoryTheory.types.{u + 1})
+                  (@CategoryTheory.ihom.{u + 1, u + 2} SSet.{u + 1}
+                    (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                      (Type (u + 1)) CategoryTheory.types.{u + 1})
+                    (@CategoryTheory.Monoidal.functorCategoryMonoidal.{0, u + 1, 0, u + 2}
+                      (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                      (Type (u + 1)) CategoryTheory.types.{u + 1}
+                      (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                        CategoryTheory.types.{u + 1}
+                        (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                          (Type (u + 1)) CategoryTheory.types.{u + 1}
+                          CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+                    (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                      SSet.{u + 1}
+                      (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type (u + 1)) CategoryTheory.types.{u + 1})
+                      SSet.stdSimplex.{u + 1}
+                      (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                    (@CategoryTheory.FunctorToTypes.closed.{u + 1, 0, 0} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                      (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                        SSet.{u + 1}
+                        (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type (u + 1)) CategoryTheory.types.{u + 1})
+                        SSet.stdSimplex.{u + 1}
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+                  (@SSet.Subcomplex.toSSet.{u + 1} HigherToposTheory.spaces.{u}
+                    HigherAlgebra.FiniteSpaces.finiteSpaces.{u}))
+                HigherAlgebra.FiniteSpaces.pointedFiniteSpaces.{u})
+              (@CategoryTheory.FunctorToTypes.closed.{u + 1, 0, 0} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                (@SSet.Subcomplex.toSSet.{u + 1}
+                  (@CategoryTheory.Functor.obj.{u + 1, u + 1, u + 2, u + 2} SSet.{u + 1}
+                    (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                      (Type (u + 1)) CategoryTheory.types.{u + 1})
+                    SSet.{u + 1}
+                    (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                      (Type (u + 1)) CategoryTheory.types.{u + 1})
+                    (@CategoryTheory.ihom.{u + 1, u + 2} SSet.{u + 1}
+                      (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type (u + 1)) CategoryTheory.types.{u + 1})
+                      (@CategoryTheory.Monoidal.functorCategoryMonoidal.{0, u + 1, 0, u + 2}
+                        (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type (u + 1)) CategoryTheory.types.{u + 1}
+                        (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u + 1, u + 2} (Type (u + 1))
+                          CategoryTheory.types.{u + 1}
+                          (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u + 1, u + 2}
+                            (Type (u + 1)) CategoryTheory.types.{u + 1}
+                            CategoryTheory.typesCartesianMonoidalCategory.{u + 1})))
+                      (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                        SSet.{u + 1}
+                        (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type (u + 1)) CategoryTheory.types.{u + 1})
+                        SSet.stdSimplex.{u + 1}
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                      (@CategoryTheory.FunctorToTypes.closed.{u + 1, 0, 0} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (@CategoryTheory.Functor.obj.{0, u + 1, 0, u + 2} SimplexCategory SimplexCategory.smallCategory
+                          SSet.{u + 1}
+                          (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                            (Type (u + 1)) CategoryTheory.types.{u + 1})
+                          SSet.stdSimplex.{u + 1}
+                          (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+                    (@SSet.Subcomplex.toSSet.{u + 1} HigherToposTheory.spaces.{u}
+                      HigherAlgebra.FiniteSpaces.finiteSpaces.{u}))
+                  HigherAlgebra.FiniteSpaces.pointedFiniteSpaces.{u})))
+            C)
+          (HigherAlgebra.Spectra.spectrumObjects.{u} C);
+      And (SSet.Quasicategory.{u + 1} E)
+        (And (HigherToposTheory.IsPresentableQuasicategory.{u, u + 1} E)
+          (∀ (z : Sphere),
+            And
+              (@Exists.{u + 2}
+                (@Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+                  (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+                    (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+                      (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type (u + 1)) CategoryTheory.types.{u + 1})))
+                  C E)
+                fun
+                  (L :
+                    @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+                      (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+                        (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+                          (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                            (Type (u + 1)) CategoryTheory.types.{u + 1})))
+                      C E) =>
+                @HigherToposTheory.IsQuasicategoryLeftAdjoint.{u + 1} C E L
+                  (HigherAlgebra.Spectra.omegaInfinity.{u} C z))
+              (∀ (D : SSet.{u + 1}) [SSet.Quasicategory.{u + 1} D],
+                HigherToposTheory.IsPresentableQuasicategory.{u, u + 1} D →
+                  LeanFormalizations.Quasicategories.IsStableQuasicategory.{u + 1} D →
+                    ∀
+                      (G :
+                        @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+                          (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+                            (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+                              (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                                (Type (u + 1)) CategoryTheory.types.{u + 1})))
+                          D E),
+                      @Exact D E G →
+                        Iff
+                          (@Exists.{u + 2}
+                            (@Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+                              (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+                                (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+                                  (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory
+                                      SimplexCategory.smallCategory)
+                                    (Type (u + 1)) CategoryTheory.types.{u + 1})))
+                              E D)
+                            fun
+                              (F :
+                                @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+                                  (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+                                    (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+                                      (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2}
+                                        (Opposite.{1} SimplexCategory)
+                                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory
+                                          SimplexCategory.smallCategory)
+                                        (Type (u + 1)) CategoryTheory.types.{u + 1})))
+                                  E D) =>
+                            @HigherToposTheory.IsQuasicategoryLeftAdjoint.{u + 1} E D F G)
+                          (@Exists.{u + 2}
+                            (@Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+                              (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+                                (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+                                  (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory
+                                      SimplexCategory.smallCategory)
+                                    (Type (u + 1)) CategoryTheory.types.{u + 1})))
+                              C D)
+                            fun
+                              (H :
+                                @Quiver.Hom.{u + 1, u + 2} SSet.{u + 1}
+                                  (@CategoryTheory.ReflQuiver.toQuiver.{u + 1, u + 2} SSet.{u + 1}
+                                    (@CategoryTheory.catToReflQuiver.{u + 1, u + 2} SSet.{u + 1}
+                                      (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2}
+                                        (Opposite.{1} SimplexCategory)
+                                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory
+                                          SimplexCategory.smallCategory)
+                                        (Type (u + 1)) CategoryTheory.types.{u + 1})))
+                                  C D) =>
+                            @HigherToposTheory.IsQuasicategoryLeftAdjoint.{u + 1} C D H
+                              (@CategoryTheory.CategoryStruct.comp.{u + 1, u + 2} SSet.{u + 1}
+                                (@CategoryTheory.Category.toCategoryStruct.{u + 1, u + 2} SSet.{u + 1}
+                                  (@CategoryTheory.Functor.category.{0, u + 1, 0, u + 2} (Opposite.{1} SimplexCategory)
+                                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory
+                                      SimplexCategory.smallCategory)
+                                    (Type (u + 1)) CategoryTheory.types.{u + 1}))
+                                D E C G (HigherAlgebra.Spectra.omegaInfinity.{u} C z)))))))

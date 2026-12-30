@@ -1,0 +1,8 @@
+Declared states: {'unstarted': 2600, 'draft': 1, 'reviewed': 74, 'linked': 0, 'verified': 191}
+> lake --wfail --rehash lean .lake/WorkerAudit.lean -- -DwarningAsError=true
+✔ [16830/16834] Built HACheck.Imports (222ms)
+✔ [16832/16834] Built HACheck.Smoke (201ms)
+Checked layer imports and axiom dependencies for 14620 declarations.
+> lake env lean -DwarningAsError=true .lake/WorkerCorrespondence.lean
+Checked 266 correspondence records.
+Verified links with review records: 191/2866 catalog items.
