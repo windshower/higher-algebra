@@ -1,0 +1,1839 @@
+def HASpec.pointedOperadTensorUnit.{u} : Prop :=
+have inert := fun {M N} f => ∀ (i : ULift.{u, 0} (Fin N.arity)), ∃! x, f.toFun x = some i;
+let ρ := fun N i => { toFun := fun x => if x = some i then some { down := 0 } else none, map_point := ⋯ };
+have isInfinityOperad := fun X [X.Quasicategory] p =>
+  have over := fun x M =>
+    (CategoryTheory.ConcreteCategory.hom (p.app (Opposite.op { len := 0 }))) x = CategoryTheory.ComposableArrows.mk₀ M;
+  let edgeOver := fun {x y} e {M N} f =>
+    (CategoryTheory.ConcreteCategory.hom (p.app (Opposite.op { len := 1 }))) e.edge =
+      CategoryTheory.ComposableArrows.mk₁ f;
+  have cocartesian := fun {x y} e => HigherToposTheory.IsCocartesianEdge p (SSet.yonedaEquiv.symm e.edge);
+  let mapOver := fun x y {M N} f =>
+    {
+      obj := fun n =>
+        {s |
+          ∀ (v : { len := 0 } ⟶ Opposite.unop n),
+            edgeOver
+              ((LeanFormalizations.Quasicategories.rightMappingSpaceVertexEquiv x y)
+                ((CategoryTheory.ConcreteCategory.hom
+                    ((LeanFormalizations.Quasicategories.rightMappingSpace x y).map v.op))
+                  s))
+              f},
+      map := ⋯ };
+  have comparison := fun {M N} f x y z e =>
+    ∃ φ,
+      (∀ (i : ULift.{u, 0} (Fin N.arity)),
+          CategoryTheory.CategoryStruct.comp φ
+              (CategoryTheory.CategoryStruct.comp
+                (CategoryTheory.Limits.Pi.π
+                  (fun i => (mapOver x (z i) (CategoryTheory.CategoryStruct.comp f (ρ N i))).toSSet) i)
+                (mapOver x (z i) (CategoryTheory.CategoryStruct.comp f (ρ N i))).ι) =
+            CategoryTheory.CategoryStruct.comp (mapOver x y f).ι
+              (LeanFormalizations.Quasicategories.rightMappingSpacePostcompose x (e i))) ∧
+        LeanFormalizations.Quasicategories.HasSimplicialHomotopyInverse φ;
+  have one :=
+    ∀ (M N : HigherAlgebra.FinitePointed) (f : M ⟶ N),
+      inert f → ∀ (x : X.obj (Opposite.op { len := 0 })), over x M → ∃ y e, edgeOver e f ∧ cocartesian e;
+  have two :=
+    ∀ (M N : HigherAlgebra.FinitePointed) (f : M ⟶ N) (x y : X.obj (Opposite.op { len := 0 })),
+      over x M →
+        over y N →
+          ∀ (z : ULift.{u, 0} (Fin N.arity) → X.obj (Opposite.op { len := 0 }))
+            (e : (i : ULift.{u, 0} (Fin N.arity)) → SSet.Edge y (z i)),
+            (∀ (i : ULift.{u, 0} (Fin N.arity)), edgeOver (e i) (ρ N i) ∧ cocartesian (e i)) → comparison f x y z e;
+  have three :=
+    ∀ (N : HigherAlgebra.FinitePointed) (z : ULift.{u, 0} (Fin N.arity) → X.obj (Opposite.op { len := 0 })),
+      (∀ (i : ULift.{u, 0} (Fin N.arity)), over (z i) { arity := 1 }) →
+        ∃ y e, over y N ∧ ∀ (i : ULift.{u, 0} (Fin N.arity)), edgeOver (e i) (ρ N i) ∧ cocartesian (e i);
+  one ∧ two ∧ three;
+have inertEdge := fun {X} p e =>
+  (∃ M N f, CategoryTheory.CategoryStruct.comp e p = HigherToposTheory.nerveEdge f ∧ inert f) ∧
+    HigherToposTheory.IsCocartesianEdge p e;
+have isPreoperad := fun X =>
+  ∀ e ∈ (CategoryTheory.Over.left X).marked,
+    ∃ M N f,
+      CategoryTheory.CategoryStruct.comp e (CategoryTheory.Over.hom X).hom = HigherToposTheory.nerveEdge f ∧ inert f;
+let natural := fun X p =>
+  HigherToposTheory.MarkedSSetOver.mk (HigherToposTheory.MarkedSSet.ofEdges X {e | inertEdge p e}) p;
+have weak := fun {A B} f =>
+  ∀ (O : SSet) [inst : O.Quasicategory] (p : O ⟶ HigherAlgebra.FinitePointed.nerve),
+    isInfinityOperad O p →
+      HigherToposTheory.simplicialGeometricWeakEquivalences
+        (HigherToposTheory.MarkedSSet.sharpMapOverPrecomp f (natural O p));
+let point := fun n =>
+  HigherToposTheory.MarkedSSetOver.mk (HigherToposTheory.MarkedSSet.flat.obj (SSet.stdSimplex.obj { len := 0 }))
+    (SSet.const (CategoryTheory.ComposableArrows.mk₀ { arity := n }));
+let W := fun M N f =>
+  ∀ (i : ULift.{u, 0} (Fin N.arity)) (x y : Option (ULift.{u, 0} (Fin M.arity))),
+    f.toFun x = some i → f.toFun y = some i → x = y;
+have pair := fun {m n} i j => { down := finProdFinEquiv (i.down, j.down) };
+∃ (x : W.IsMultiplicative),
+  let E₀ := CategoryTheory.nerve (CategoryTheory.WideSubcategory W);
+  have incl := CategoryTheory.nerveMap (CategoryTheory.wideSubcategoryInclusion W);
+  isInfinityOperad E₀ incl ∧
+    ∀
+      (F :
+        CategoryTheory.Functor (HigherAlgebra.FinitePointed × HigherAlgebra.FinitePointed) HigherAlgebra.FinitePointed)
+      (h : ∀ (M N : HigherAlgebra.FinitePointed), F.obj (M, N) = { arity := M.arity * N.arity }),
+      (∀ {M M' N N' : HigherAlgebra.FinitePointed} (f : M ⟶ M') (g : N ⟶ N') (i : ULift.{u, 0} (Fin M.arity))
+          (j : ULift.{u, 0} (Fin N.arity)),
+          have k :=
+            CategoryTheory.CategoryStruct.comp (CategoryTheory.eqToHom ⋯)
+              (CategoryTheory.CategoryStruct.comp (F.map (CategoryTheory.Prod.mkHom f g)) (CategoryTheory.eqToHom ⋯));
+          k.toFun (some (pair i j)) = Option.bind (f.toFun (some i)) fun a => Option.map (pair a) (g.toFun (some j))) →
+        have smash :=
+          CategoryTheory.CategoryStruct.comp
+            (HigherToposTheory.nerveProdComparison HigherAlgebra.FinitePointed HigherAlgebra.FinitePointed)
+            (CategoryTheory.nerveMap F);
+        let tensor := fun A B =>
+          HigherToposTheory.MarkedSSetOver.mk
+            (CategoryTheory.MonoidalCategoryStruct.tensorObj (CategoryTheory.Over.left A) (CategoryTheory.Over.left B))
+            (CategoryTheory.CategoryStruct.comp
+              (CategoryTheory.MonoidalCategoryStruct.tensorHom (CategoryTheory.Over.hom A).hom
+                (CategoryTheory.Over.hom B).hom)
+              smash);
+        let E := natural E₀ incl;
+        let L := fun n => tensor (point n) E;
+        let R := fun n => tensor E (point n);
+        let T := tensor E E;
+        have legs := fun n test =>
+          isPreoperad (point n) ∧
+            isPreoperad (L n) ∧
+              isPreoperad (R n) ∧
+                ∃ i l r,
+                  (CategoryTheory.Over.Hom.left i).hom =
+                      SSet.const (CategoryTheory.ComposableArrows.mk₀ { obj := { arity := n } }) ∧
+                    CategoryTheory.Over.Hom.left l =
+                        CategoryTheory.MonoidalCategoryStruct.tensorHom (CategoryTheory.Over.Hom.left i)
+                          (CategoryTheory.CategoryStruct.id (CategoryTheory.Over.left E)) ∧
+                      CategoryTheory.Over.Hom.left r =
+                          CategoryTheory.MonoidalCategoryStruct.tensorHom
+                            (CategoryTheory.CategoryStruct.id (CategoryTheory.Over.left E))
+                            (CategoryTheory.Over.Hom.left i) ∧
+                        test l ∧ test r;
+        isPreoperad E ∧
+          isPreoperad T ∧
+            (∃ l r,
+                (CategoryTheory.Over.Hom.left l.hom).hom =
+                    CategoryTheory.SemiCartesianMonoidalCategory.snd (CategoryTheory.Over.left (point 1)).obj
+                      (CategoryTheory.Over.left E).obj ∧
+                  (CategoryTheory.Over.Hom.left r.hom).hom =
+                    CategoryTheory.SemiCartesianMonoidalCategory.fst (CategoryTheory.Over.left E).obj
+                      (CategoryTheory.Over.left (point 1)).obj) ∧
+              (legs 1 fun {A B} => weak) ∧
+                isInfinityOperad (SSet.stdSimplex.obj { len := 0 }) (CategoryTheory.Over.hom (point 0)).hom ∧
+                  Nonempty (L 0 ⟶ point 0) ∧
+                    Nonempty (R 0 ⟶ point 0) ∧
+                      IsEmpty (E ⟶ point 0) ∧ IsEmpty (T ⟶ point 0) ∧ legs 0 fun {x x_1} f => ¬weak f
+def HASpec.pointedOperadTensorUnit.{u} : Prop :=
+have inert : ⋯ :=
+  fun {M N : HigherAlgebra.FinitePointed.{u}}
+    (f :
+      @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+          (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+            HigherAlgebra.FinitePointed.instCategory.{u}))
+        M N) =>
+  ∀ (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))),
+    @ExistsUnique.{u + 1} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M))))
+      fun (x : Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M)))) =>
+      @Eq.{u + 1}
+        (Pointed.X.{u}
+          (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+            (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))))
+        (@Pointed.Hom.toFun.{u}
+          (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M))))
+            (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M)))))
+          (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+            (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))))
+          f x)
+        (@Option.some.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) i);
+let ρ : ⋯ :=
+  fun (N : HigherAlgebra.FinitePointed.{u}) (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) =>
+  @Pointed.Hom.mk.{u}
+    (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+      (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))))
+    (@Pointed.of.{u}
+      (Option.{u}
+        (ULift.{u, 0}
+          (Fin
+            (HigherAlgebra.FinitePointed.arity.{u}
+              (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))))
+      (@Option.none.{u}
+        (ULift.{u, 0}
+          (Fin
+            (HigherAlgebra.FinitePointed.arity.{u}
+              (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))))
+    (fun
+        (x :
+          Pointed.X.{u}
+            (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+              (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))))) =>
+      @ite.{u + 1}
+        (Pointed.X.{u}
+          (@Pointed.of.{u}
+            (Option.{u}
+              (ULift.{u, 0}
+                (Fin
+                  (HigherAlgebra.FinitePointed.arity.{u}
+                    (HigherAlgebra.FinitePointed.obj.{u}
+                      (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))))
+            (@Option.none.{u}
+              (ULift.{u, 0}
+                (Fin
+                  (HigherAlgebra.FinitePointed.arity.{u}
+                    (HigherAlgebra.FinitePointed.obj.{u}
+                      (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))))))
+        (@Eq.{u + 1}
+          (Pointed.X.{u}
+            (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+              (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))))
+          x (@Option.some.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) i))
+        (@Option.instDecidableEq.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))
+          (fun (a b : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) =>
+            @ULift.instDecidableEq_mathlib.{0, u} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))
+              (instDecidableEqFin (HigherAlgebra.FinitePointed.arity.{u} N)) a b)
+          x (@Option.some.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) i))
+        (@Option.some.{u}
+          (ULift.{u, 0}
+            (Fin
+              (HigherAlgebra.FinitePointed.arity.{u}
+                (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+          (@ULift.up.{u, 0}
+            (Fin
+              (HigherAlgebra.FinitePointed.arity.{u}
+                (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            (@OfNat.ofNat.{0}
+              (Fin
+                (HigherAlgebra.FinitePointed.arity.{u}
+                  (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+              (nat_lit 0)
+              (@Fin.instOfNat
+                (HigherAlgebra.FinitePointed.arity.{u}
+                  (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                HASpec.pointedOperadTensorUnit._proof_3 (nat_lit 0)))))
+        (@Option.none.{u}
+          (ULift.{u, 0}
+            (Fin
+              (HigherAlgebra.FinitePointed.arity.{u}
+                (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))))
+    (HASpec.pointedOperadTensorUnit._proof_1.{u} N i);
+have isInfinityOperad : ⋯ :=
+  fun (X : SSet.{u}) [inst : SSet.Quasicategory.{u} X]
+    (p :
+      @Quiver.Hom.{u, u + 1} SSet.{u}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+          (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})))
+        X HigherAlgebra.FinitePointed.nerve.{u}) =>
+  have over :
+    (x :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) →
+      (M : HigherAlgebra.FinitePointed.{u}) → Prop :=
+    fun
+      (x :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+      (M : HigherAlgebra.FinitePointed.{u}) =>
+    @Eq.{u + 1}
+      ((fun (X : Type u) => X)
+        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+      (@DFunLike.coe.{u + 1, u + 1, u + 1}
+        (TypeCat.Fun.{u, u}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        ((fun (X : Type u) => X)
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        (fun
+            (x :
+              @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) =>
+          (fun (X : Type u) => X)
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+              (@Opposite.op.{1} SimplexCategory
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        (@TypeCat.instFunLikeFun.{u, u}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        (@CategoryTheory.ConcreteCategory.hom.{u, u, u + 1, u} (Type u) CategoryTheory.types.{u} TypeCat.Fun.{u, u}
+          (fun (X : Type u) => X) (@TypeCat.instFunLikeFun.{u, u}) instConcreteCategoryTypeFun.{u}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          (@CategoryTheory.NatTrans.app.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X HigherAlgebra.FinitePointed.nerve.{u} p
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+        x)
+      (@CategoryTheory.ComposableArrows.mk₀.{u, u} HigherAlgebra.FinitePointed.{u}
+        HigherAlgebra.FinitePointed.instCategory.{u} M);
+  let edgeOver :
+    {x y :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))} →
+      (e : @SSet.Edge.{u} X x y) →
+        {M N : HigherAlgebra.FinitePointed.{u}} →
+          (f :
+              @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+                (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                  (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                    HigherAlgebra.FinitePointed.instCategory.{u}))
+                M N) →
+            Prop :=
+    fun
+      {x y :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))}
+      (e : @SSet.Edge.{u} X x y) {M N : HigherAlgebra.FinitePointed.{u}}
+      (f :
+        @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+            (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+              HigherAlgebra.FinitePointed.instCategory.{u}))
+          M N) =>
+    @Eq.{u + 1}
+      ((fun (X : Type u) => X)
+        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+      (@DFunLike.coe.{u + 1, u + 1, u + 1}
+        (TypeCat.Fun.{u, u}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+        ((fun (X : Type u) => X)
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+        (fun
+            (x :
+              @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))) =>
+          (fun (X : Type u) => X)
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+              (@Opposite.op.{1} SimplexCategory
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+        (@TypeCat.instFunLikeFun.{u, u}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+        (@CategoryTheory.ConcreteCategory.hom.{u, u, u + 1, u} (Type u) CategoryTheory.types.{u} TypeCat.Fun.{u, u}
+          (fun (X : Type u) => X) (@TypeCat.instFunLikeFun.{u, u}) instConcreteCategoryTypeFun.{u}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} HigherAlgebra.FinitePointed.nerve.{u}
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          (@CategoryTheory.NatTrans.app.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X HigherAlgebra.FinitePointed.nerve.{u} p
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))))
+        (@SSet.Edge.edge.{u} X x y e))
+      (@CategoryTheory.ComposableArrows.mk₁.{u, u} HigherAlgebra.FinitePointed.{u}
+        HigherAlgebra.FinitePointed.instCategory.{u} M N f);
+  have cocartesian :
+    {x y :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))} →
+      (e : @SSet.Edge.{u} X x y) → Prop :=
+    fun
+      {x y :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))}
+      (e : @SSet.Edge.{u} X x y) =>
+    @HigherToposTheory.IsCocartesianEdge.{u} X HigherAlgebra.FinitePointed.nerve.{u} p
+      (@DFunLike.coe.{u + 1, u + 1, u + 1}
+        (Equiv.{u + 1, u + 1}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          (@Quiver.Hom.{u, u + 1} SSet.{u}
+            (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})))
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            X))
+        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+        (fun
+            (x :
+              @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))) =>
+          @Quiver.Hom.{u, u + 1} SSet.{u}
+            (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})))
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            X)
+        (@EquivLike.toFunLike.{u + 1, u + 1, u + 1}
+          (Equiv.{u + 1, u + 1}
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u} X
+              (@Opposite.op.{1} SimplexCategory
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            (@Quiver.Hom.{u, u + 1} SSet.{u}
+              (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})))
+              (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              X))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          (@Quiver.Hom.{u, u + 1} SSet.{u}
+            (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})))
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            X)
+          (@Equiv.instEquivLike.{u + 1, u + 1}
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u} X
+              (@Opposite.op.{1} SimplexCategory
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            (@Quiver.Hom.{u, u + 1} SSet.{u}
+              (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})))
+              (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              X)))
+        (@Equiv.symm.{u + 1, u + 1}
+          (@Quiver.Hom.{u, u + 1} SSet.{u}
+            (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})))
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            X)
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+          (@SSet.yonedaEquiv.{u} X (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+        (@SSet.Edge.edge.{u} X x y e));
+  let mapOver :
+    (x y :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) →
+      {M N : HigherAlgebra.FinitePointed.{u}} →
+        (f :
+            @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+              (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                  HigherAlgebra.FinitePointed.instCategory.{u}))
+              M N) →
+          SSet.Subcomplex.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) :=
+    fun
+      (x y :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+      {M N : HigherAlgebra.FinitePointed.{u}}
+      (f :
+        @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+            (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+              HigherAlgebra.FinitePointed.instCategory.{u}))
+          M N) =>
+    @CategoryTheory.Subfunctor.mk.{u, 0, 0} (Opposite.{1} SimplexCategory)
+      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+      (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+      (fun (n : Opposite.{1} SimplexCategory) =>
+        @Set.ofPred.{u}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) n)
+          fun
+            (s :
+              @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) n) =>
+          ∀
+            (v :
+              @Quiver.Hom.{0, 0} SimplexCategory
+                (@CategoryTheory.ReflQuiver.toQuiver.{0, 0} SimplexCategory
+                  (@CategoryTheory.catToReflQuiver.{0, 0} SimplexCategory SimplexCategory.smallCategory))
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))
+                (@Opposite.unop.{1} SimplexCategory n)),
+            @edgeOver x y
+              (@DFunLike.coe.{u + 1, u + 1, u + 1}
+                (Equiv.{u + 1, u + 1}
+                  (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                    (@Opposite.op.{1} SimplexCategory
+                      (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                  (@SSet.Edge.{u} X x y))
+                (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                  (@Opposite.op.{1} SimplexCategory
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                (fun
+                    (x_1 :
+                      @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u}
+                        (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                        (@Opposite.op.{1} SimplexCategory
+                          (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) =>
+                  @SSet.Edge.{u} X x y)
+                (@EquivLike.toFunLike.{u + 1, u + 1, u + 1}
+                  (Equiv.{u + 1, u + 1}
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                    (@SSet.Edge.{u} X x y))
+                  (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                    (@Opposite.op.{1} SimplexCategory
+                      (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                  (@SSet.Edge.{u} X x y)
+                  (@Equiv.instEquivLike.{u + 1, u + 1}
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                    (@SSet.Edge.{u} X x y)))
+                (@LeanFormalizations.Quasicategories.rightMappingSpaceVertexEquiv.{u} X x y)
+                (@DFunLike.coe.{u + 1, u + 1, u + 1}
+                  (TypeCat.Fun.{u, u}
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory n)))
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+                  ((fun (X : Type u) => X)
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory n))))
+                  (fun
+                      (x_1 :
+                        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory n))) =>
+                    (fun (X : Type u) => X)
+                      (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u}
+                        (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                        (@Opposite.op.{1} SimplexCategory
+                          (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+                  (@TypeCat.instFunLikeFun.{u, u}
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory n)))
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+                  (@CategoryTheory.ConcreteCategory.hom.{u, u, u + 1, u} (Type u) CategoryTheory.types.{u}
+                    TypeCat.Fun.{u, u} (fun (X : Type u) => X) (@TypeCat.instFunLikeFun.{u, u})
+                    instConcreteCategoryTypeFun.{u}
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory n)))
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                    (@CategoryTheory.Functor.map.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory n))
+                      (@Opposite.op.{1} SimplexCategory
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))
+                      (@Quiver.Hom.op.{0, 0} SimplexCategory
+                        (@CategoryTheory.ReflQuiver.toQuiver.{0, 0} SimplexCategory
+                          (@CategoryTheory.catToReflQuiver.{0, 0} SimplexCategory SimplexCategory.smallCategory))
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))
+                        (@Opposite.unop.{1} SimplexCategory n) v)))
+                  s))
+              M N f)
+      fun {U V : Opposite.{1} SimplexCategory}
+        (g :
+          @Quiver.Hom.{0, 0} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.CategoryStruct.toQuiver.{0, 0} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.toCategoryStruct.{0, 0} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)))
+            U V)
+        (s :
+          @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) U)
+        (hs :
+          @Membership.mem.{u, u}
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) U)
+            (Set.{u}
+              (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) U))
+            (@Set.instMembership.{u}
+              (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) U))
+            (@Set.ofPred.{u}
+              (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) U)
+              fun
+                (s :
+                  @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y) U) =>
+              ∀
+                (v :
+                  @Quiver.Hom.{0, 0} SimplexCategory
+                    (@CategoryTheory.ReflQuiver.toQuiver.{0, 0} SimplexCategory
+                      (@CategoryTheory.catToReflQuiver.{0, 0} SimplexCategory SimplexCategory.smallCategory))
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))
+                    (@Opposite.unop.{1} SimplexCategory U)),
+                @edgeOver x y
+                  (@DFunLike.coe.{u + 1, u + 1, u + 1}
+                    (Equiv.{u + 1, u + 1}
+                      (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u}
+                        (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                        (@Opposite.op.{1} SimplexCategory
+                          (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                      (@SSet.Edge.{u} X x y))
+                    (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                      (@Opposite.op.{1} SimplexCategory
+                        (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                    (fun
+                        (x_1 :
+                          @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                            (Type u) CategoryTheory.types.{u}
+                            (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                            (@Opposite.op.{1} SimplexCategory
+                              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) =>
+                      @SSet.Edge.{u} X x y)
+                    (@EquivLike.toFunLike.{u + 1, u + 1, u + 1}
+                      (Equiv.{u + 1, u + 1}
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory
+                            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                        (@SSet.Edge.{u} X x y))
+                      (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u}
+                        (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                        (@Opposite.op.{1} SimplexCategory
+                          (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                      (@SSet.Edge.{u} X x y)
+                      (@Equiv.instEquivLike.{u + 1, u + 1}
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory
+                            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                        (@SSet.Edge.{u} X x y)))
+                    (@LeanFormalizations.Quasicategories.rightMappingSpaceVertexEquiv.{u} X x y)
+                    (@DFunLike.coe.{u + 1, u + 1, u + 1}
+                      (TypeCat.Fun.{u, u}
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory U)))
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory
+                            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+                      ((fun (X : Type u) => X)
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory U))))
+                      (fun
+                          (x_1 :
+                            @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                              (Type u) CategoryTheory.types.{u}
+                              (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                              (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory U))) =>
+                        (fun (X : Type u) => X)
+                          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                            (Type u) CategoryTheory.types.{u}
+                            (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                            (@Opposite.op.{1} SimplexCategory
+                              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+                      (@TypeCat.instFunLikeFun.{u, u}
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory U)))
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory
+                            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+                      (@CategoryTheory.ConcreteCategory.hom.{u, u, u + 1, u} (Type u) CategoryTheory.types.{u}
+                        TypeCat.Fun.{u, u} (fun (X : Type u) => X) (@TypeCat.instFunLikeFun.{u, u})
+                        instConcreteCategoryTypeFun.{u}
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory U)))
+                        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory
+                            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+                        (@CategoryTheory.Functor.map.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u}
+                          (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                          (@Opposite.op.{1} SimplexCategory (@Opposite.unop.{1} SimplexCategory U))
+                          (@Opposite.op.{1} SimplexCategory
+                            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))
+                          (@Quiver.Hom.op.{0, 0} SimplexCategory
+                            (@CategoryTheory.ReflQuiver.toQuiver.{0, 0} SimplexCategory
+                              (@CategoryTheory.catToReflQuiver.{0, 0} SimplexCategory SimplexCategory.smallCategory))
+                            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))
+                            (@Opposite.unop.{1} SimplexCategory U) v)))
+                      s))
+                  M N f)
+            s)
+        (v :
+          @Quiver.Hom.{0, 0} SimplexCategory
+            (@CategoryTheory.ReflQuiver.toQuiver.{0, 0} SimplexCategory
+              (@CategoryTheory.catToReflQuiver.{0, 0} SimplexCategory SimplexCategory.smallCategory))
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))
+            (@Opposite.unop.{1} SimplexCategory V)) =>
+      @HASpec.pointedOperadTensorUnit._proof_2.{u} X p x y M N f U V g s hs v;
+  have comparison :
+    {M N : HigherAlgebra.FinitePointed.{u}} →
+      (f :
+          @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+            (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+              (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u}))
+            M N) →
+        (x y :
+            @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u} X
+              (@Opposite.op.{1} SimplexCategory
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) →
+          (z :
+              ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)) →
+                @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u} X
+                  (@Opposite.op.{1} SimplexCategory
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) →
+            (e : (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) → @SSet.Edge.{u} X y (z i)) →
+              Prop :=
+    fun {M N : HigherAlgebra.FinitePointed.{u}}
+      (f :
+        @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+            (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+              HigherAlgebra.FinitePointed.instCategory.{u}))
+          M N)
+      (x y :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+      (z :
+        ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)) →
+          @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+      (e : (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) → @SSet.Edge.{u} X y (z i)) =>
+    @Exists.{u + 1}
+      (@Quiver.Hom.{u, u + 1} SSet.{u}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+          (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})))
+        (@SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+          (@mapOver x y M N f))
+        (@CategoryTheory.Limits.piObj.{u, u, u + 1} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))
+          SSet.{u}
+          (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u})
+          (fun (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) =>
+            @SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+              (@mapOver x (z i) M
+                (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                (@CategoryTheory.CategoryStruct.comp.{u, u} HigherAlgebra.FinitePointed.{u}
+                  (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+                    HigherAlgebra.FinitePointed.instCategory.{u})
+                  M N
+                  (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) f
+                  (ρ N i))))
+          (@HASpec.pointedOperadTensorUnit._proof_5.{u} X p M N f x z)))
+      fun
+        (φ :
+          @Quiver.Hom.{u, u + 1} SSet.{u}
+            (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+              (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})))
+            (@SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+              (@mapOver x y M N f))
+            (@CategoryTheory.Limits.piObj.{u, u, u + 1} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))
+              SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              (fun (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) =>
+                @SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+                  (@mapOver x (z i) M
+                    (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    (@CategoryTheory.CategoryStruct.comp.{u, u} HigherAlgebra.FinitePointed.{u}
+                      (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+                        HigherAlgebra.FinitePointed.instCategory.{u})
+                      M N
+                      (HigherAlgebra.FinitePointed.obj.{u}
+                        (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      f (ρ N i))))
+              (@HASpec.pointedOperadTensorUnit._proof_5.{u} X p M N f x z))) =>
+      And
+        (∀ (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))),
+          @Eq.{u + 1}
+            (@Quiver.Hom.{u, u + 1} SSet.{u}
+              (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})))
+              (@SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                (@mapOver x y M N f))
+              (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i)))
+            (@CategoryTheory.CategoryStruct.comp.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u}))
+              (@SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                (@mapOver x y M N f))
+              (@CategoryTheory.Limits.piObj.{u, u, u + 1} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))
+                SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                (fun (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) =>
+                  @SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+                    (@mapOver x (z i) M
+                      (HigherAlgebra.FinitePointed.obj.{u}
+                        (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      (@CategoryTheory.CategoryStruct.comp.{u, u} HigherAlgebra.FinitePointed.{u}
+                        (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+                          HigherAlgebra.FinitePointed.instCategory.{u})
+                        M N
+                        (HigherAlgebra.FinitePointed.obj.{u}
+                          (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        f (ρ N i))))
+                (@HASpec.pointedOperadTensorUnit._proof_5.{u} X p M N f x z))
+              (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i)) φ
+              (@CategoryTheory.CategoryStruct.comp.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u}))
+                (@CategoryTheory.Limits.piObj.{u, u, u + 1}
+                  (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  (fun (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) =>
+                    @SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+                      (@mapOver x (z i) M
+                        (HigherAlgebra.FinitePointed.obj.{u}
+                          (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        (@CategoryTheory.CategoryStruct.comp.{u, u} HigherAlgebra.FinitePointed.{u}
+                          (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+                            HigherAlgebra.FinitePointed.instCategory.{u})
+                          M N
+                          (HigherAlgebra.FinitePointed.obj.{u}
+                            (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                          f (ρ N i))))
+                  (@HASpec.pointedOperadTensorUnit._proof_5.{u} X p M N f x z))
+                (@SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+                  (@mapOver x (z i) M
+                    (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    (@CategoryTheory.CategoryStruct.comp.{u, u} HigherAlgebra.FinitePointed.{u}
+                      (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+                        HigherAlgebra.FinitePointed.instCategory.{u})
+                      M N
+                      (HigherAlgebra.FinitePointed.obj.{u}
+                        (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      f (ρ N i))))
+                (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+                (@CategoryTheory.Limits.Pi.π.{u, u, u + 1}
+                  (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  (fun (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) =>
+                    @SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+                      (@mapOver x (z i) M
+                        (HigherAlgebra.FinitePointed.obj.{u}
+                          (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        (@CategoryTheory.CategoryStruct.comp.{u, u} HigherAlgebra.FinitePointed.{u}
+                          (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+                            HigherAlgebra.FinitePointed.instCategory.{u})
+                          M N
+                          (HigherAlgebra.FinitePointed.obj.{u}
+                            (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                          f (ρ N i))))
+                  (@HASpec.pointedOperadTensorUnit._proof_5.{u} X p M N f x z) i)
+                (@SSet.Subcomplex.ι.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+                  (@mapOver x (z i) M
+                    (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    (@CategoryTheory.CategoryStruct.comp.{u, u} HigherAlgebra.FinitePointed.{u}
+                      (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+                        HigherAlgebra.FinitePointed.instCategory.{u})
+                      M N
+                      (HigherAlgebra.FinitePointed.obj.{u}
+                        (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      f (ρ N i))))))
+            (@CategoryTheory.CategoryStruct.comp.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u}))
+              (@SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                (@mapOver x y M N f))
+              (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+              (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+              (@SSet.Subcomplex.ι.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+                (@mapOver x y M N f))
+              (@LeanFormalizations.Quasicategories.rightMappingSpacePostcompose.{u} X inst x y (z i) (e i))))
+        (@LeanFormalizations.Quasicategories.HasSimplicialHomotopyInverse.{u}
+          (@SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x y)
+            (@mapOver x y M N f))
+          (@CategoryTheory.Limits.piObj.{u, u, u + 1} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))
+            SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})
+            (fun (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) =>
+              @SSet.Subcomplex.toSSet.{u} (@LeanFormalizations.Quasicategories.rightMappingSpace.{u} X x (z i))
+                (@mapOver x (z i) M
+                  (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                  (@CategoryTheory.CategoryStruct.comp.{u, u} HigherAlgebra.FinitePointed.{u}
+                    (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+                      HigherAlgebra.FinitePointed.instCategory.{u})
+                    M N
+                    (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    f (ρ N i))))
+            (@HASpec.pointedOperadTensorUnit._proof_5.{u} X p M N f x z))
+          φ);
+  have one : Prop :=
+    ∀ (M N : HigherAlgebra.FinitePointed.{u})
+      (f :
+        @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+            (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+              HigherAlgebra.FinitePointed.instCategory.{u}))
+          M N),
+      @inert M N f →
+        ∀
+          (x :
+            @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u} X
+              (@Opposite.op.{1} SimplexCategory
+                (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))),
+          over x M →
+            @Exists.{u + 1}
+              (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+              fun
+                (y :
+                  @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u} X
+                    (@Opposite.op.{1} SimplexCategory
+                      (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) =>
+              @Exists.{u + 1} (@SSet.Edge.{u} X x y) fun (e : @SSet.Edge.{u} X x y) =>
+                And (@edgeOver x y e M N f) (@cocartesian x y e);
+  have two : Prop :=
+    ∀ (M N : HigherAlgebra.FinitePointed.{u})
+      (f :
+        @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+            (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+              HigherAlgebra.FinitePointed.instCategory.{u}))
+          M N)
+      (x y :
+        @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u} X
+          (@Opposite.op.{1} SimplexCategory
+            (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))),
+      over x M →
+        over y N →
+          ∀
+            (z :
+              ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)) →
+                @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u} X
+                  (@Opposite.op.{1} SimplexCategory
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+            (e : (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) → @SSet.Edge.{u} X y (z i)),
+            (∀ (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))),
+                And
+                  (@edgeOver y (z i) (e i) N
+                    (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    (ρ N i))
+                  (@cocartesian y (z i) (e i))) →
+              @comparison M N f x y z e;
+  have three : Prop :=
+    ∀ (N : HigherAlgebra.FinitePointed.{u})
+      (z :
+        ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)) →
+          @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))),
+      (∀ (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))),
+          over (z i)
+            (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) →
+        @Exists.{u + 1}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u} X
+            (@Opposite.op.{1} SimplexCategory
+              (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+          fun
+            (y :
+              @CategoryTheory.Functor.obj.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u} X
+                (@Opposite.op.{1} SimplexCategory
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))) =>
+          @Exists.{u + 1}
+            ((i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) → @SSet.Edge.{u} X y (z i))
+            fun (e : (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) → @SSet.Edge.{u} X y (z i)) =>
+            And (over y N)
+              (∀ (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))),
+                And
+                  (@edgeOver y (z i) (e i) N
+                    (HigherAlgebra.FinitePointed.obj.{u} (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    (ρ N i))
+                  (@cocartesian y (z i) (e i)));
+  And one (And two three);
+have inertEdge : ⋯ :=
+  fun {X : SSet.{u}}
+    (p :
+      @Quiver.Hom.{u, u + 1} SSet.{u}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+          (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})))
+        X HigherAlgebra.FinitePointed.nerve.{u})
+    (e :
+      @Quiver.Hom.{u, u + 1} SSet.{u}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+          (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})))
+        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+          (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u})
+          SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+        X) =>
+  And
+    (@Exists.{u + 1} HigherAlgebra.FinitePointed.{u} fun (M : HigherAlgebra.FinitePointed.{u}) =>
+      @Exists.{u + 1} HigherAlgebra.FinitePointed.{u} fun (N : HigherAlgebra.FinitePointed.{u}) =>
+        @Exists.{u + 1}
+          (@Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+            (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+              (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u}))
+            M N)
+          fun
+            (f :
+              @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+                (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                  (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                    HigherAlgebra.FinitePointed.instCategory.{u}))
+                M N) =>
+          And
+            (@Eq.{u + 1}
+              (@Quiver.Hom.{u, u + 1} SSet.{u}
+                (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                    (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u})))
+                (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  SSet.stdSimplex.{u}
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                HigherAlgebra.FinitePointed.nerve.{u})
+              (@CategoryTheory.CategoryStruct.comp.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u}))
+                (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  SSet.stdSimplex.{u}
+                  (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                X HigherAlgebra.FinitePointed.nerve.{u} e p)
+              (@HigherToposTheory.nerveEdge.{u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u} M N f))
+            (@inert M N f))
+    (@HigherToposTheory.IsCocartesianEdge.{u} X HigherAlgebra.FinitePointed.nerve.{u} p e);
+have isPreoperad : ⋯ := fun (X : HigherToposTheory.MarkedSSetOver.{u} HigherAlgebra.FinitePointed.nerve.{u}) =>
+  ∀
+    (e :
+      @Quiver.Hom.{u, u + 1} SSet.{u}
+        (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+          (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})))
+        (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+          (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u})
+          SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+        (HigherToposTheory.MarkedSSet.obj.{u}
+          (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+            HigherToposTheory.MarkedSSet.instCategory.{u}
+            (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+              HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+            X))),
+    @Membership.mem.{u, u}
+        (@Quiver.Hom.{u, u + 1} SSet.{u}
+          (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})
+            SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+          (HigherToposTheory.MarkedSSet.obj.{u}
+            (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+              HigherToposTheory.MarkedSSet.instCategory.{u}
+              (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+              X)))
+        (Set.{u}
+          (@Quiver.Hom.{u, u + 1} SSet.{u}
+            (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})))
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            (HigherToposTheory.MarkedSSet.obj.{u}
+              (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                X))))
+        (@Set.instMembership.{u}
+          (@Quiver.Hom.{u, u + 1} SSet.{u}
+            (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})))
+            (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+            (HigherToposTheory.MarkedSSet.obj.{u}
+              (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                X))))
+        (HigherToposTheory.MarkedSSet.marked.{u}
+          (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+            HigherToposTheory.MarkedSSet.instCategory.{u}
+            (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+              HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+            X))
+        e →
+      @Exists.{u + 1} HigherAlgebra.FinitePointed.{u} fun (M : HigherAlgebra.FinitePointed.{u}) =>
+        @Exists.{u + 1} HigherAlgebra.FinitePointed.{u} fun (N : HigherAlgebra.FinitePointed.{u}) =>
+          @Exists.{u + 1}
+            (@Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+              (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                  HigherAlgebra.FinitePointed.instCategory.{u}))
+              M N)
+            fun
+              (f :
+                @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+                  (@CategoryTheory.ReflQuiver.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                    (@CategoryTheory.catToReflQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+                      HigherAlgebra.FinitePointed.instCategory.{u}))
+                  M N) =>
+            And
+              (@Eq.{u + 1}
+                (@Quiver.Hom.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+                    (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                      (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u})))
+                  (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+                    (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u})
+                    SSet.stdSimplex.{u}
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                  (HigherToposTheory.MarkedSSet.obj.{u}
+                    (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                      (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u})
+                      HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                      HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})))
+                (@CategoryTheory.CategoryStruct.comp.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                    (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u}))
+                  (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+                    (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u})
+                    SSet.stdSimplex.{u}
+                    (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                  (HigherToposTheory.MarkedSSet.obj.{u}
+                    (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                      HigherToposTheory.MarkedSSet.instCategory.{u}
+                      (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                        (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u})
+                        HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                        HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                      X))
+                  (HigherToposTheory.MarkedSSet.obj.{u}
+                    (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                      (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u})
+                      HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                      HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u}))
+                  e
+                  (@HigherToposTheory.MarkedSSet.Hom.hom.{u}
+                    (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                      HigherToposTheory.MarkedSSet.instCategory.{u}
+                      (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                        (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u})
+                        HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                        HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                      X)
+                    (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                      (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u})
+                      HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                      HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                    (@CategoryTheory.Over.hom.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                      HigherToposTheory.MarkedSSet.instCategory.{u}
+                      (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                        (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                          (Type u) CategoryTheory.types.{u})
+                        HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                        HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                      X)))
+                (@HigherToposTheory.nerveEdge.{u} HigherAlgebra.FinitePointed.{u}
+                  HigherAlgebra.FinitePointed.instCategory.{u} M N f))
+              (@inert M N f);
+let natural : ⋯ :=
+  fun (X : SSet.{u})
+    (p :
+      @Quiver.Hom.{u, u + 1} SSet.{u}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+          (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})))
+        X HigherAlgebra.FinitePointed.nerve.{u}) =>
+  @HigherToposTheory.MarkedSSetOver.mk.{u} HigherAlgebra.FinitePointed.nerve.{u}
+    (HigherToposTheory.MarkedSSet.ofEdges.{u} X
+      (@Set.ofPred.{u}
+        (@Quiver.Hom.{u, u + 1} SSet.{u}
+          (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})))
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})
+            SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+          X)
+        fun
+          (e :
+            @Quiver.Hom.{u, u + 1} SSet.{u}
+              (@CategoryTheory.CategoryStruct.toQuiver.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})))
+              (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              X) =>
+        @inertEdge X p e))
+    p;
+have weak : ⋯ :=
+  fun {A B : HigherToposTheory.MarkedSSetOver.{u} HigherAlgebra.FinitePointed.nerve.{u}}
+    (f :
+      @Quiver.Hom.{u, u + 1} (HigherToposTheory.MarkedSSetOver.{u} HigherAlgebra.FinitePointed.nerve.{u})
+        (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1}
+          (HigherToposTheory.MarkedSSetOver.{u} HigherAlgebra.FinitePointed.nerve.{u})
+          (@CategoryTheory.catToReflQuiver.{u, u + 1}
+            (HigherToposTheory.MarkedSSetOver.{u} HigherAlgebra.FinitePointed.nerve.{u})
+            (@CategoryTheory.instCategoryOver.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+              HigherToposTheory.MarkedSSet.instCategory.{u}
+              (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u}))))
+        A B) =>
+  ∀ (O : SSet.{u}) [inst : SSet.Quasicategory.{u} O]
+    (p :
+      @Quiver.Hom.{u, u + 1} SSet.{u}
+        (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+          (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})))
+        O HigherAlgebra.FinitePointed.nerve.{u}),
+    @isInfinityOperad O inst p →
+      @HigherToposTheory.simplicialGeometricWeakEquivalences.{u}
+        (@SSet.Subcomplex.toSSet.{u}
+          (@SSet.Subcomplex.toSSet.{u}
+            (HigherToposTheory.MarkedSSet.flatMap.{u}
+              (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                B)
+              (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                (natural O p)))
+            (@HigherToposTheory.MarkedSSet.flatMapOver.{u} HigherAlgebra.FinitePointed.nerve.{u} B (natural O p)))
+          (@HigherToposTheory.MarkedSSet.sharpMapOver.{u} HigherAlgebra.FinitePointed.nerve.{u} B (natural O p)))
+        (@SSet.Subcomplex.toSSet.{u}
+          (@SSet.Subcomplex.toSSet.{u}
+            (HigherToposTheory.MarkedSSet.flatMap.{u}
+              (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                A)
+              (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                (natural O p)))
+            (@HigherToposTheory.MarkedSSet.flatMapOver.{u} HigherAlgebra.FinitePointed.nerve.{u} A (natural O p)))
+          (@HigherToposTheory.MarkedSSet.sharpMapOver.{u} HigherAlgebra.FinitePointed.nerve.{u} A (natural O p)))
+        (@HigherToposTheory.MarkedSSet.sharpMapOverPrecomp.{u} HigherAlgebra.FinitePointed.nerve.{u} A B f
+          (natural O p));
+let point : ⋯ := fun (n : Nat) =>
+  @HigherToposTheory.MarkedSSetOver.mk.{u} HigherAlgebra.FinitePointed.nerve.{u}
+    (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+      (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+        CategoryTheory.types.{u})
+      HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+      HigherToposTheory.MarkedSSet.flat.{u}
+      (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+        (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+          (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+          CategoryTheory.types.{u})
+        SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))))
+    (@SSet.const.{u}
+      (HigherToposTheory.MarkedSSet.obj.{u}
+        (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+          (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+            CategoryTheory.types.{u})
+          HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+          HigherToposTheory.MarkedSSet.flat.{u}
+          (@CategoryTheory.Functor.obj.{0, u, 0, u + 1} SimplexCategory SimplexCategory.smallCategory SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})
+            SSet.stdSimplex.{u} (SimplexCategory.mk (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))))))
+      HigherAlgebra.FinitePointed.nerve.{u}
+      (@CategoryTheory.ComposableArrows.mk₀.{u, u} HigherAlgebra.FinitePointed.{u}
+        HigherAlgebra.FinitePointed.instCategory.{u} (HigherAlgebra.FinitePointed.obj.{u} n)));
+let W : ⋯ :=
+  fun (M N : HigherAlgebra.FinitePointed.{u})
+    (f :
+      @Quiver.Hom.{u, u} HigherAlgebra.FinitePointed.{u}
+        (@CategoryTheory.CategoryStruct.toQuiver.{u, u} HigherAlgebra.FinitePointed.{u}
+          (@CategoryTheory.Category.toCategoryStruct.{u, u} HigherAlgebra.FinitePointed.{u}
+            HigherAlgebra.FinitePointed.instCategory.{u}))
+        M N) =>
+  ∀ (i : ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))
+    (x y : Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M)))),
+    @Eq.{u + 1}
+        (Pointed.X.{u}
+          (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+            (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))))
+        (@Pointed.Hom.toFun.{u}
+          (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M))))
+            (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M)))))
+          (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+            (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))))
+          f x)
+        (@Option.some.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) i) →
+      @Eq.{u + 1}
+          (Pointed.X.{u}
+            (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+              (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))))
+          (@Pointed.Hom.toFun.{u}
+            (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M))))
+              (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M)))))
+            (@Pointed.of.{u} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))))
+              (@Option.none.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N)))))
+            f y)
+          (@Option.some.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} N))) i) →
+        @Eq.{u + 1} (Option.{u} (ULift.{u, 0} (Fin (HigherAlgebra.FinitePointed.arity.{u} M)))) x y;
+have pair : ⋯ := fun {m n : Nat} (i : ULift.{u, 0} (Fin m)) (j : ULift.{u, 0} (Fin n)) =>
+  @ULift.up.{u, 0} (Fin (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat) m n))
+    (@DFunLike.coe.{1, 1, 1}
+      (Equiv.{1, 1} (Prod.{0, 0} (Fin m) (Fin n))
+        (Fin (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat) m n)))
+      (Prod.{0, 0} (Fin m) (Fin n))
+      (fun (x : Prod.{0, 0} (Fin m) (Fin n)) =>
+        Fin (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat) m n))
+      (@EquivLike.toFunLike.{1, 1, 1}
+        (Equiv.{1, 1} (Prod.{0, 0} (Fin m) (Fin n))
+          (Fin (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat) m n)))
+        (Prod.{0, 0} (Fin m) (Fin n)) (Fin (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat) m n))
+        (@Equiv.instEquivLike.{1, 1} (Prod.{0, 0} (Fin m) (Fin n))
+          (Fin (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat) m n))))
+      (@finProdFinEquiv m n)
+      (@Prod.mk.{0, 0} (Fin m) (Fin n) (@ULift.down.{u, 0} (Fin m) i) (@ULift.down.{u, 0} (Fin n) j)));
+@Exists.{0}
+  (@CategoryTheory.MorphismProperty.IsMultiplicative.{u, u} HigherAlgebra.FinitePointed.{u}
+    HigherAlgebra.FinitePointed.instCategory.{u} W)
+  fun (x : ⋯) =>
+  let E₀ : ⋯ :=
+    @CategoryTheory.nerve.{u, u}
+      (@CategoryTheory.WideSubcategory.{u, u} HigherAlgebra.FinitePointed.{u}
+        HigherAlgebra.FinitePointed.instCategory.{u} W x)
+      (@CategoryTheory.WideSubcategory.category.{u, u} HigherAlgebra.FinitePointed.{u}
+        HigherAlgebra.FinitePointed.instCategory.{u} W x);
+  have incl : ⋯ :=
+    @CategoryTheory.nerveMap.{u, u}
+      (@CategoryTheory.WideSubcategory.{u, u} HigherAlgebra.FinitePointed.{u}
+        HigherAlgebra.FinitePointed.instCategory.{u} W x)
+      HigherAlgebra.FinitePointed.{u}
+      (@CategoryTheory.WideSubcategory.category.{u, u} HigherAlgebra.FinitePointed.{u}
+        HigherAlgebra.FinitePointed.instCategory.{u} W x)
+      HigherAlgebra.FinitePointed.instCategory.{u}
+      (@CategoryTheory.wideSubcategoryInclusion.{u, u} HigherAlgebra.FinitePointed.{u}
+        HigherAlgebra.FinitePointed.instCategory.{u} W x);
+  And (@isInfinityOperad E₀ (HASpec.pointedOperadTensorUnit._proof_6.{u} x) incl)
+    (∀ (F : ⋯) (h : ⋯),
+      ⋯ →
+        have smash : ⋯ :=
+          @CategoryTheory.CategoryStruct.comp.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u}))
+            (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})
+              (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u, u + 1} (Type u)
+                  CategoryTheory.types.{u}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u, u + 1} (Type u)
+                    CategoryTheory.types.{u} CategoryTheory.typesCartesianMonoidalCategory.{u})))
+              (@CategoryTheory.nerve.{u, u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u})
+              (@CategoryTheory.nerve.{u, u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u}))
+            (@CategoryTheory.nerve.{u, u} (Prod.{u, u} HigherAlgebra.FinitePointed.{u} HigherAlgebra.FinitePointed.{u})
+              (@CategoryTheory.uniformProd.{u, u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u}))
+            (@CategoryTheory.nerve.{u, u} HigherAlgebra.FinitePointed.{u} HigherAlgebra.FinitePointed.instCategory.{u})
+            (@HigherToposTheory.nerveProdComparison.{u} HigherAlgebra.FinitePointed.{u} HigherAlgebra.FinitePointed.{u}
+              HigherAlgebra.FinitePointed.instCategory.{u} HigherAlgebra.FinitePointed.instCategory.{u})
+            (@CategoryTheory.nerveMap.{u, u}
+              (Prod.{u, u} HigherAlgebra.FinitePointed.{u} HigherAlgebra.FinitePointed.{u})
+              HigherAlgebra.FinitePointed.{u}
+              (@CategoryTheory.uniformProd.{u, u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u})
+              HigherAlgebra.FinitePointed.instCategory.{u} F);
+        let tensor : ⋯ := fun (A B : ⋯) =>
+          @HigherToposTheory.MarkedSSetOver.mk.{u}
+            (@CategoryTheory.nerve.{u, u} HigherAlgebra.FinitePointed.{u} HigherAlgebra.FinitePointed.instCategory.{u})
+            (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+              HigherToposTheory.MarkedSSet.instCategory.{u}
+              (@CategoryTheory.MonoidalCategory.toMonoidalCategoryStruct.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u, u + 1}
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u, u + 1}
+                    HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                    HigherToposTheory.MarkedSSet.cartesianMonoidalCategory.{u})))
+              (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                A)
+              (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                HigherToposTheory.MarkedSSet.instCategory.{u}
+                (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                  HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                B))
+            (@CategoryTheory.CategoryStruct.comp.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Category.toCategoryStruct.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u}))
+              (HigherToposTheory.MarkedSSet.obj.{u}
+                (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                  HigherToposTheory.MarkedSSet.instCategory.{u}
+                  (@CategoryTheory.MonoidalCategory.toMonoidalCategoryStruct.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                    HigherToposTheory.MarkedSSet.instCategory.{u}
+                    (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u, u + 1}
+                      HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                      (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u, u + 1}
+                        HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                        HigherToposTheory.MarkedSSet.cartesianMonoidalCategory.{u})))
+                  (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                    HigherToposTheory.MarkedSSet.instCategory.{u}
+                    (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                      (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u})
+                      HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                      HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                    A)
+                  (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                    HigherToposTheory.MarkedSSet.instCategory.{u}
+                    (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                      (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u})
+                      HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                      HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                    B)))
+              (@CategoryTheory.MonoidalCategoryStruct.tensorObj.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u}
+                  (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u, u + 1} (Type u)
+                    CategoryTheory.types.{u}
+                    (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u, u + 1} (Type u)
+                      CategoryTheory.types.{u} CategoryTheory.typesCartesianMonoidalCategory.{u})))
+                (HigherToposTheory.MarkedSSet.obj.{u}
+                  (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                    (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u})
+                    HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                    HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u}))
+                (HigherToposTheory.MarkedSSet.obj.{u}
+                  (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                    (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                      (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                      CategoryTheory.types.{u})
+                    HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                    HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})))
+              (@CategoryTheory.nerve.{u, u} HigherAlgebra.FinitePointed.{u}
+                HigherAlgebra.FinitePointed.instCategory.{u})
+              (@CategoryTheory.MonoidalCategoryStruct.tensorHom.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                (@CategoryTheory.Monoidal.functorCategoryMonoidalStruct.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u}
+                  (@CategoryTheory.SemiCartesianMonoidalCategory.toMonoidalCategory.{u, u + 1} (Type u)
+                    CategoryTheory.types.{u}
+                    (@CategoryTheory.CartesianMonoidalCategory.toSemiCartesianMonoidalCategory.{u, u + 1} (Type u)
+                      CategoryTheory.types.{u} CategoryTheory.typesCartesianMonoidalCategory.{u})))
+                (HigherToposTheory.MarkedSSet.obj.{u}
+                  (@CategoryTheory.Over.left.{u, u + 1} HigherToposTheory.MarkedSSet.{u}
+                    HigherToposTheory.MarkedSSet.instCategory.{u}
+                    (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                      (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                        (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                        (Type u) CategoryTheory.types.{u})
+                      HigherToposTheory.MarkedSSet.{u} HigherToposTheory.MarkedSSet.instCategory.{u}
+                      HigherToposTheory.MarkedSSet.sharp.{u} HigherAlgebra.FinitePointed.nerve.{u})
+                    A))
+                (HigherToposTheory.MarkedSSet.obj.{u}
+                  (@CategoryTheory.Functor.obj.{u, u, u + 1, u + 1} SSet.{u}
+                    (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory) ⋯ ⋯ ⋯) ⋯ ⋯ ⋯ ⋯))
+                ⋯ ⋯ ⋯ ⋯)
+              ⋯);
+        ⋯)
