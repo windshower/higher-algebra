@@ -1,0 +1,935 @@
+def HASpec.finiteAndCompactSpaces.{u} : Prop :=
+let compact := HigherToposTheory.kappaCompactObjects HigherToposTheory.spaces Cardinal.aleph0;
+have WallVanishes := fun Y =>
+  ∃ G x α,
+    (SSet.mapFundamentalGroupoid α).IsEquivalence ∧
+      ∃ D N,
+        ∃ (x_1 : ∀ (n : ℕ), Module.Finite (MonoidAlgebra ℤ G) ↑(D.X n)) (x_2 :
+          ∀ (n : ℕ), Module.Projective (MonoidAlgebra ℤ G) ↑(D.X n)),
+          (∀ n ≥ N, Subsingleton ↑(D.X n)) ∧ (∃ ψ, QuasiIso ψ) ∧ HigherToposTheory.wallEulerChar D N = 0;
+(∃ (h : HigherAlgebra.FiniteSpaces.finiteSpaces < compact),
+    HigherToposTheory.IsIdempotentCompletion (SSet.Subcomplex.homOfLE ⋯)) ∧
+  ∀ (X : HigherToposTheory.KanCat),
+    HigherToposTheory.IsCompactObject (HigherToposTheory.spaces.ofKan X) →
+      (HigherAlgebra.FiniteSpaces.IsFiniteSpace (SSet.HomotopyCategory.mk (HigherToposTheory.spaces.ofKan X)) ↔
+        ∀ (c : X.obj.π₀), WallVanishes (HigherToposTheory.kanComponent X c))
+def HASpec.finiteAndCompactSpaces.{u} : Prop :=
+let compact : SSet.Subcomplex.{u + 1} HigherToposTheory.spaces.{u} :=
+  HigherToposTheory.kappaCompactObjects.{u + 1, 0, u} HigherToposTheory.spaces.{u} Cardinal.aleph0.{0};
+have WallVanishes : (Y : HigherToposTheory.KanCat.{u}) → Prop := fun (Y : HigherToposTheory.KanCat.{u}) =>
+  @Exists.{u + 2} (Type u) fun (G : Type u) =>
+    @Exists.{u + 1} (Group.{u} G) fun (x : Group.{u} G) =>
+      @Exists.{u + 1}
+        (@Quiver.Hom.{u, u + 1} SSet.{u}
+          (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+            (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                CategoryTheory.types.{u})))
+          (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+            (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+              (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+              CategoryTheory.types.{u})
+            SSet.KanComplex.{u} Y)
+          (@HigherToposTheory.BG.{u} G x))
+        fun
+          (α :
+            @Quiver.Hom.{u, u + 1} SSet.{u}
+              (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1} SSet.{u}
+                (@CategoryTheory.catToReflQuiver.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})))
+              (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                SSet.KanComplex.{u} Y)
+              (@HigherToposTheory.BG.{u} G x)) =>
+        And
+          (@CategoryTheory.Functor.IsEquivalence.{u, u, u, u}
+            (SSet.FundamentalGroupoid.{u}
+              (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                SSet.KanComplex.{u} Y))
+            (@CategoryTheory.Groupoid.toCategory.{u, u}
+              (SSet.FundamentalGroupoid.{u}
+                (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  SSet.KanComplex.{u} Y))
+              (SSet.instGroupoidFundamentalGroupoid.{u}
+                (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                    CategoryTheory.types.{u})
+                  SSet.KanComplex.{u} Y)))
+            (SSet.FundamentalGroupoid.{u} (@HigherToposTheory.BG.{u} G x))
+            (@CategoryTheory.Groupoid.toCategory.{u, u} (SSet.FundamentalGroupoid.{u} (@HigherToposTheory.BG.{u} G x))
+              (SSet.instGroupoidFundamentalGroupoid.{u} (@HigherToposTheory.BG.{u} G x)))
+            (@SSet.mapFundamentalGroupoid.{u}
+              (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                SSet.KanComplex.{u} Y)
+              (@HigherToposTheory.BG.{u} G x) α))
+          (@Exists.{u + 2}
+            (@ChainComplex.{u, u + 1, 0}
+              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+              (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+              Nat
+              (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                  (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))
+              Nat.instOne)
+            fun
+              (D :
+                @ChainComplex.{u, u + 1, 0}
+                  (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                  (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                  (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                    (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                    (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                    (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                  Nat
+                  (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                    (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                      (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))
+                  Nat.instOne) =>
+            @Exists.{1} Nat fun (N : Nat) =>
+              @Exists.{0}
+                (∀ (n : Nat),
+                  @Module.Finite.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                    (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                      (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                        (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                        (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                        (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                          (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                        (@ComplexShape.down.{0} Nat
+                          (@AddSemigroup.toAdd.{0} Nat
+                            (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                              (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                  (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                          HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                        D n))
+                    (@MonoidAlgebra.semiring.{0, u} Int G Int.instSemiring
+                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                    (@AddCommGroup.toAddCommMonoid.{u}
+                      (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                        (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                          (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                          (@ComplexShape.down.{0} Nat
+                            (@AddSemigroup.toAdd.{0} Nat
+                              (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                  (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                    (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                            HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                          D n))
+                      (@ModuleCat.isAddCommGroup.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                        (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                          (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                          (@ComplexShape.down.{0} Nat
+                            (@AddSemigroup.toAdd.{0} Nat
+                              (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                  (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                    (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                            HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                          D n)))
+                    (@ModuleCat.isModule.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                      (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                        (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                        (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                        (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                          (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                        (@ComplexShape.down.{0} Nat
+                          (@AddSemigroup.toAdd.{0} Nat
+                            (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                              (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                  (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                          HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                        D n)))
+                fun
+                  (x_1 :
+                    ∀ (n : Nat),
+                      @Module.Finite.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                        (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                          (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                            (@ComplexShape.down.{0} Nat
+                              (@AddSemigroup.toAdd.{0} Nat
+                                (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                  (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                    (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                      (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                              HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                            D n))
+                        (@MonoidAlgebra.semiring.{0, u} Int G Int.instSemiring
+                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                        (@AddCommGroup.toAddCommMonoid.{u}
+                          (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                            (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                              (@ComplexShape.down.{0} Nat
+                                (@AddSemigroup.toAdd.{0} Nat
+                                  (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                    (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                      (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                        (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                                HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                              D n))
+                          (@ModuleCat.isAddCommGroup.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                            (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                              (@ComplexShape.down.{0} Nat
+                                (@AddSemigroup.toAdd.{0} Nat
+                                  (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                    (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                      (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                        (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                                HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                              D n)))
+                        (@ModuleCat.isModule.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                          (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                            (@ComplexShape.down.{0} Nat
+                              (@AddSemigroup.toAdd.{0} Nat
+                                (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                  (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                    (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                      (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                              HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                            D n))) =>
+                @Exists.{0}
+                  (∀ (n : Nat),
+                    @Module.Projective.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                      (@MonoidAlgebra.semiring.{0, u} Int G Int.instSemiring
+                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                      (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                        (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                          (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                          (@ComplexShape.down.{0} Nat
+                            (@AddSemigroup.toAdd.{0} Nat
+                              (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                  (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                    (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                            HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                          D n))
+                      (@AddCommGroup.toAddCommMonoid.{u}
+                        (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                          (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                            (@ComplexShape.down.{0} Nat
+                              (@AddSemigroup.toAdd.{0} Nat
+                                (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                  (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                    (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                      (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                              HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                            D n))
+                        (@ModuleCat.isAddCommGroup.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                          (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                            (@ComplexShape.down.{0} Nat
+                              (@AddSemigroup.toAdd.{0} Nat
+                                (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                  (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                    (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                      (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                              HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                            D n)))
+                      (@ModuleCat.isModule.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                        (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                          (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                          (@ComplexShape.down.{0} Nat
+                            (@AddSemigroup.toAdd.{0} Nat
+                              (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                  (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                    (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                            HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                          D n)))
+                  fun
+                    (x_2 :
+                      ∀ (n : Nat),
+                        @Module.Projective.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.semiring.{0, u} Int G Int.instSemiring
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                          (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                            (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                              (@ComplexShape.down.{0} Nat
+                                (@AddSemigroup.toAdd.{0} Nat
+                                  (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                    (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                      (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                        (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                                HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                              D n))
+                          (@AddCommGroup.toAddCommMonoid.{u}
+                            (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                              (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                  (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                                (@ComplexShape.down.{0} Nat
+                                  (@AddSemigroup.toAdd.{0} Nat
+                                    (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                      (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                        (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                          (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat
+                                            Nat.instAddCancelCommMonoid)))))
+                                  HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                                D n))
+                            (@ModuleCat.isAddCommGroup.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                              (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                  (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                                (@ComplexShape.down.{0} Nat
+                                  (@AddSemigroup.toAdd.{0} Nat
+                                    (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                      (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                        (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                          (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat
+                                            Nat.instAddCancelCommMonoid)))))
+                                  HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                                D n)))
+                          (@ModuleCat.isModule.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                            (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                              (@ComplexShape.down.{0} Nat
+                                (@AddSemigroup.toAdd.{0} Nat
+                                  (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                    (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                      (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                        (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                                HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                              D n))) =>
+                  And
+                    (∀ (n : Nat),
+                      @GE.ge.{0} Nat instLENat n N →
+                        Subsingleton.{u + 1}
+                          (@ModuleCat.carrier.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                            (@HomologicalComplex.X.{u, u + 1, 0} Nat
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                              (@ComplexShape.down.{0} Nat
+                                (@AddSemigroup.toAdd.{0} Nat
+                                  (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                    (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                      (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                        (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                                HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                              D n)))
+                    (And
+                      (@Exists.{u + 1}
+                        (@Quiver.Hom.{u, u + 1}
+                          (@ChainComplex.{u, u + 1, 0}
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                            Nat
+                            (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                              (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))
+                            Nat.instOne)
+                          (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1}
+                            (@ChainComplex.{u, u + 1, 0}
+                              (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                  (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                              (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                              Nat
+                              (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                  (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))
+                              Nat.instOne)
+                            (@CategoryTheory.catToReflQuiver.{u, u + 1}
+                              (@ChainComplex.{u, u + 1, 0}
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                  (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                                Nat
+                                (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                  (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                    (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))
+                                Nat.instOne)
+                              (@HomologicalComplex.instCategory.{u, u + 1, 0} Nat
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                  (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                                (@ComplexShape.down.{0} Nat
+                                  (@AddSemigroup.toAdd.{0} Nat
+                                    (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                      (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                        (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                          (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat
+                                            Nat.instAddCancelCommMonoid)))))
+                                  HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne))))
+                          D
+                          (@HigherToposTheory.coverChainComplex.{u} G x
+                            (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                                (Type u) CategoryTheory.types.{u})
+                              SSet.KanComplex.{u} Y)
+                            α))
+                        fun
+                          (ψ :
+                            @Quiver.Hom.{u, u + 1}
+                              (@ChainComplex.{u, u + 1, 0}
+                                (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                  (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                    (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                  (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                                Nat
+                                (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                  (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                    (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))
+                                Nat.instOne)
+                              (@CategoryTheory.ReflQuiver.toQuiver.{u, u + 1}
+                                (@ChainComplex.{u, u + 1, 0}
+                                  (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                    (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                      (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                  (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                    (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                    (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                    (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                                  Nat
+                                  (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                    (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                      (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))
+                                  Nat.instOne)
+                                (@CategoryTheory.catToReflQuiver.{u, u + 1}
+                                  (@ChainComplex.{u, u + 1, 0}
+                                    (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                    (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                    (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                      (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                      (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                      (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                                    Nat
+                                    (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                      (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                        (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))
+                                    Nat.instOne)
+                                  (@HomologicalComplex.instCategory.{u, u + 1, 0} Nat
+                                    (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                    (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                      (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                        (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                    (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                                      (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                      (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                                      (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                                        (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                          (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                                    (@ComplexShape.down.{0} Nat
+                                      (@AddSemigroup.toAdd.{0} Nat
+                                        (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                          (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                            (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                              (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat
+                                                Nat.instAddCancelCommMonoid)))))
+                                      HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne))))
+                              D
+                              (@HigherToposTheory.coverChainComplex.{u} G x
+                                (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                                  (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                                    (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory
+                                      SimplexCategory.smallCategory)
+                                    (Type u) CategoryTheory.types.{u})
+                                  SSet.KanComplex.{u} Y)
+                                α)) =>
+                        @QuasiIso.{u, u + 1, 0} Nat
+                          (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (@CategoryTheory.Preadditive.preadditiveHasZeroMorphisms.{u, u + 1}
+                            (@ModuleCat.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.moduleCategory.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@ModuleCat.instPreadditive.{u, u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))
+                          (@ComplexShape.down.{0} Nat
+                            (@AddSemigroup.toAdd.{0} Nat
+                              (@AddRightCancelSemigroup.toAddSemigroup.{0} Nat
+                                (@AddRightCancelMonoid.toAddRightCancelSemigroup.{0} Nat
+                                  (@AddCancelMonoid.toAddRightCancelMonoid.{0} Nat
+                                    (@AddCancelCommMonoid.toAddCancelMonoid.{0} Nat Nat.instAddCancelCommMonoid)))))
+                            HASpec.finiteAndCompactSpaces._proof_1 Nat.instOne)
+                          D
+                          (@HigherToposTheory.coverChainComplex.{u} G x
+                            (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                              (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                                (Type u) CategoryTheory.types.{u})
+                              SSet.KanComplex.{u} Y)
+                            α)
+                          ψ (HASpec.finiteAndCompactSpaces._proof_2.{u} G x D)
+                          (HASpec.finiteAndCompactSpaces._proof_3.{u} Y G x α))
+                      (@Eq.{u + 2}
+                        (@HigherToposTheory.ReducedK0.{u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                        (@HigherToposTheory.wallEulerChar.{u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                          (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                            (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))
+                          D N x_1 x_2)
+                        (@OfNat.ofNat.{u + 1}
+                          (@HigherToposTheory.ReducedK0.{u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                            (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                              (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                          (nat_lit 0)
+                          (@Zero.toOfNat0.{u + 1}
+                            (@HigherToposTheory.ReducedK0.{u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x))))
+                            (@HigherToposTheory.ReducedK0.instZero.{u} (@MonoidAlgebra.{0, u} Int G Int.instSemiring)
+                              (@MonoidAlgebra.ring.{0, u} Int G Int.instRing
+                                (@DivInvMonoid.toMonoid.{u} G (@Group.toDivInvMonoid.{u} G x)))))))));
+And
+  (@Exists.{0}
+    (@LT.lt.{u + 1} (SSet.Subcomplex.{u + 1} HigherToposTheory.spaces.{u})
+      (@Preorder.toLT.{u + 1} (SSet.Subcomplex.{u + 1} HigherToposTheory.spaces.{u})
+        (@PartialOrder.toPreorder.{u + 1} (SSet.Subcomplex.{u + 1} HigherToposTheory.spaces.{u})
+          (@CategoryTheory.instPartialOrderSubfunctor.{u + 1, 0, 0} (Opposite.{1} SimplexCategory)
+            (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+            HigherToposTheory.spaces.{u})))
+      HigherAlgebra.FiniteSpaces.finiteSpaces.{u} compact)
+    fun
+      (h :
+        @LT.lt.{u + 1} (SSet.Subcomplex.{u + 1} HigherToposTheory.spaces.{u})
+          (@Preorder.toLT.{u + 1} (SSet.Subcomplex.{u + 1} HigherToposTheory.spaces.{u})
+            (@PartialOrder.toPreorder.{u + 1} (SSet.Subcomplex.{u + 1} HigherToposTheory.spaces.{u})
+              (@CategoryTheory.instPartialOrderSubfunctor.{u + 1, 0, 0} (Opposite.{1} SimplexCategory)
+                (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory)
+                HigherToposTheory.spaces.{u})))
+          HigherAlgebra.FiniteSpaces.finiteSpaces.{u} compact) =>
+    @HigherToposTheory.IsIdempotentCompletion.{u + 1}
+      (@SSet.Subcomplex.toSSet.{u + 1} HigherToposTheory.spaces.{u} HigherAlgebra.FiniteSpaces.finiteSpaces.{u})
+      (@SSet.Subcomplex.toSSet.{u + 1} HigherToposTheory.spaces.{u} compact)
+      (@SSet.Subcomplex.homOfLE.{u + 1} HigherToposTheory.spaces.{u} HigherAlgebra.FiniteSpaces.finiteSpaces.{u} compact
+        (HASpec.finiteAndCompactSpaces._proof_4.{u} h)))
+  (∀ (X : HigherToposTheory.KanCat.{u}),
+    @HigherToposTheory.IsCompactObject.{u + 1, u} HigherToposTheory.spaces.{u} (HigherToposTheory.spaces.ofKan.{u} X) →
+      Iff
+        (HigherAlgebra.FiniteSpaces.IsFiniteSpace.{u}
+          (@SSet.HomotopyCategory.mk.{u + 1} HigherToposTheory.spaces.{u} (HigherToposTheory.spaces.ofKan.{u} X)))
+        (∀
+          (c :
+            SSet.π₀.{u}
+              (@CategoryTheory.ObjectProperty.FullSubcategory.obj.{u, u + 1} SSet.{u}
+                (@CategoryTheory.Functor.category.{0, u, 0, u + 1} (Opposite.{1} SimplexCategory)
+                  (@CategoryTheory.Category.opposite.{0, 0} SimplexCategory SimplexCategory.smallCategory) (Type u)
+                  CategoryTheory.types.{u})
+                SSet.KanComplex.{u} X)),
+          WallVanishes (HigherToposTheory.kanComponent.{u} X c)))
