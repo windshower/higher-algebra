@@ -1,9 +1,12 @@
 {
   "ref": "1.4.4.8",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.fullyFaithfulToSpectrumObjects",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/303#issuecomment-8190354523",
     "sha256": "9420efed09541616170c68262a6317fb06e5c1194e022190cfa8443f3df01115"
-  }
+  },
+  "proof": "HABook.fullyFaithfulToSpectrumObjects",
+  "implementation": "HigherAlgebra.Spectra.fullyFaithful_of_comp_omegaInfinity",
+  "mode": "derived"
 }
