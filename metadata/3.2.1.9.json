@@ -1,9 +1,12 @@
 {
   "ref": "3.2.1.9",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.commutativeAlgebraInitial",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/333#issuecomment-8192249480",
     "sha256": "2313ba42f3466b3c9a1c25f53dccb08c21793e20616749dfd4cff0916a916553"
-  }
+  },
+  "proof": "HABook.commutativeAlgebraInitial",
+  "implementation": "HigherAlgebra.Operad.commutativeAlgebraInitial",
+  "mode": "derived"
 }
