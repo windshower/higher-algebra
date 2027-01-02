@@ -1,6 +1,6 @@
 {
   "ref": "3.2.3.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.presentableAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/321#issuecomment-8191512616",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.presentableAlgebras",
   "implementation": "HigherAlgebra.Operad.HasInertLifts.isAccessibleQuasicategory_relativeAlgebraSubcomplex",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6944#issuecomment-8315325979",
+    "sha256": "7454faf3dd5e92e5cf0e9c4f24badd4077585effefe7df651d8cb77fc6976fda"
+  }
 }
