@@ -1,6 +1,6 @@
 {
   "ref": "4.7.3.17",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.monadicComparisonWeakerCondition",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6246#issuecomment-8255749987",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.monadicComparisonWeakerCondition",
   "implementation": "HigherAlgebra.Adjunction.exists_fullyFaithfulLeftAdjoint_of_free_resolutions",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6956#issuecomment-8316000349",
+    "sha256": "6f6c46a0f4645269f544f0475ffded22c0d4479d6a5c7d86b016356beb287be4"
+  }
 }
