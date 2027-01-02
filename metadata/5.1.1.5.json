@@ -1,6 +1,6 @@
 {
   "ref": "5.1.1.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.littleCubesColimit",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/371#issuecomment-8198431645",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.littleCubesColimit",
   "implementation": "HigherAlgebra.Operad.exists_isInfinityColimit_of_mono",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6930#issuecomment-8314116354",
+    "sha256": "15ab58f9cd09074709811353f8c483dd4da7f883fc1b29539dd70f050bf1d299"
+  }
 }
