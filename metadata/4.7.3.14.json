@@ -1,9 +1,12 @@
 {
   "ref": "4.7.3.14",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.splitFreeResolutionExistence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6246#issuecomment-8255749987",
     "sha256": "db56a3946d2a3fcfa4e62061539f736a60fe7adc4451847f1cd5ef012d2e6470"
-  }
+  },
+  "proof": "HABook.splitFreeResolutionExistence",
+  "implementation": "HigherAlgebra.Adjunction.exists_lift_of_free_resolution",
+  "mode": "derived"
 }
