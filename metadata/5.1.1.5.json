@@ -1,9 +1,12 @@
 {
   "ref": "5.1.1.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.littleCubesColimit",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/371#issuecomment-8198431645",
     "sha256": "dc06b6bdc8afdbfbd72dcde59adbc71d7fa2de4fa58e0e09415719cb4fa7c020"
-  }
+  },
+  "proof": "HABook.littleCubesColimit",
+  "implementation": "HigherAlgebra.Operad.exists_isInfinityColimit_of_mono",
+  "mode": "derived"
 }
